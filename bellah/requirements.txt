@@ -1,0 +1,13 @@
+# Start-over design (bellah/). Pinned 17 Dec 2026; checked on CPU locally, not yet on a GPU.
+# torch is NOT pinned: use the CUDA build the platform ships (Kaggle, Colab). Every run logs the torch, CUDA,
+# transformers and peft versions it used, plus the GPU, so results can be traced to their environment.
+# Model and data are pinned inside the code: model revision in bellah/src/train.py, data commits and checksums
+# in bellah/src/masakhane_data.py and bellah/data_manifest.json.
+transformers==5.27.1
+peft==0.22.0
+accelerate==1.16.0
+# Kaggle and Colab already ship these; any recent version works. The datasets library is not needed (parquet is
+# read directly), so a pip warning that datasets wants an older huggingface-hub can be ignored.
+numpy
+scipy
+pyarrow

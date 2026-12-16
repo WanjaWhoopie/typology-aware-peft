@@ -1,0 +1,602 @@
+{
+ "masakhaner/bam/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/bam/dev.txt",
+  "sha256": "55df0c8a8cedc5a03f28b4e91ed055e327705127886b94210e79dcfaba6fc4d4",
+  "bytes": 128608
+ },
+ "masakhaner/bam/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/bam/test.txt",
+  "sha256": "b9eab9168a5042d80bb40f4fa3bcceb173542a8708f834bb34513bf5caf8610a",
+  "bytes": 248299
+ },
+ "masakhaner/bam/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/bam/train.txt",
+  "sha256": "d8c622197cb1101a374d376f6749a5291c2a9d60b0459fc76162cf60054ddc68",
+  "bytes": 820418
+ },
+ "masakhaner/bbj/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/bbj/dev.txt",
+  "sha256": "689aed20d04d0471a23d96f89300aac00476e410693f7d74fa570b0164af03bc",
+  "bytes": 64866
+ },
+ "masakhaner/bbj/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/bbj/test.txt",
+  "sha256": "e6ad57c4255c3f6e37d5dcef6dae93094c9412242f5cf8438117a804334de843",
+  "bytes": 133742
+ },
+ "masakhaner/bbj/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/bbj/train.txt",
+  "sha256": "9f7154bcd94743ed1caf7cd2409c849dc6114f8e1d8473ff2e500d398d2c0469",
+  "bytes": 420073
+ },
+ "masakhaner/ewe/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/ewe/dev.txt",
+  "sha256": "0a1a650e438e33bdac2f7d14ca54c37b9e6d6606a7f617e4e73d658a65b13d97",
+  "bytes": 77759
+ },
+ "masakhaner/ewe/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/ewe/test.txt",
+  "sha256": "7030547411e1883d25dc163112e9687a8a7ea34114c21cf96ea3dbdf4270c226",
+  "bytes": 166637
+ },
+ "masakhaner/ewe/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/ewe/train.txt",
+  "sha256": "46afa4361f54718c79c6e33f62fa26859fe34520a8c85f0828a608fc7c1839bd",
+  "bytes": 479840
+ },
+ "masakhaner/fon/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/fon/dev.txt",
+  "sha256": "d044bff9935e32be9ce03fcc830149c9fcf00b375517bb161c43d680f11e8b7a",
+  "bytes": 134341
+ },
+ "masakhaner/fon/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/fon/test.txt",
+  "sha256": "a30b8fba1e8ec7c3e49708b9d97441d35e2f2028e6c5971a2b951aa78ecf4536",
+  "bytes": 284375
+ },
+ "masakhaner/fon/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/fon/train.txt",
+  "sha256": "85c99af3da2cddf7e6daa426af3b981daba4e88a8c11cf7ae8e94761c3d7b83e",
+  "bytes": 935788
+ },
+ "masakhaner/hau/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/hau/dev.txt",
+  "sha256": "1eee64451c25a3c96ae7fd780446ba5b29bf4eaca1b70d1d2c4ebc9571a70951",
+  "bytes": 163878
+ },
+ "masakhaner/hau/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/hau/test.txt",
+  "sha256": "64c27e3e9ce2d47ee12e6e21ae2047cdc320ef9c65baec7d1f331189a881a234",
+  "bytes": 358507
+ },
+ "masakhaner/hau/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/hau/train.txt",
+  "sha256": "54c537b644f246b1d1fca61318151f1e01bcd1039ac3df328aed520934bc6d0f",
+  "bytes": 1203831
+ },
+ "masakhaner/ibo/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/ibo/dev.txt",
+  "sha256": "75cdebb3d04f4300ac1368e4f72a4e2027e586c31db53771a8da548ce368b2ac",
+  "bytes": 264840
+ },
+ "masakhaner/ibo/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/ibo/test.txt",
+  "sha256": "149eb6edd255b35e204764c868949ac263edb06bd190ec000f24168d3d5f4c7d",
+  "bytes": 584373
+ },
+ "masakhaner/ibo/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/ibo/train.txt",
+  "sha256": "1bc7d541bb8c66e86c00f48c15f9edf477c3f2e8696299d81f2c4126a8853dc9",
+  "bytes": 1900151
+ },
+ "masakhaner/kin/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/kin/dev.txt",
+  "sha256": "f7be4442fd522b4d4b112f660d90b9d4b093c02ca758e247687b1771a1fd6134",
+  "bytes": 203462
+ },
+ "masakhaner/kin/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/kin/test.txt",
+  "sha256": "07a1a34ec9914b13e36391c90fa0c7db7ac1bee06ee1aa5ca61c7abdeaad9558",
+  "bytes": 476109
+ },
+ "masakhaner/kin/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/kin/train.txt",
+  "sha256": "46ea60481db59e281b6df813043643fecfbc734cb0ffa3eefe86a80ec78c847f",
+  "bytes": 1549294
+ },
+ "masakhaner/lug/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/lug/dev.txt",
+  "sha256": "cd9bd5126b9596965748a82082cced9cd66f99611836c1fd10b52e0fe59c03c3",
+  "bytes": 115602
+ },
+ "masakhaner/lug/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/lug/test.txt",
+  "sha256": "025dd4b7036b21f30dca949fd35550b98c68f59c8b11b33e341cd3fc30adf433",
+  "bytes": 221155
+ },
+ "masakhaner/lug/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/lug/train.txt",
+  "sha256": "99cb8c486293b3582676d2f3f5cf1cb94bcebbb7f3661149adf209df9dd8c65b",
+  "bytes": 821977
+ },
+ "masakhaner/luo/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/luo/dev.txt",
+  "sha256": "d7b0db8cf9d080ff12045bb0a57e9d3458b53bc8ae4b39d2ee89e4e658777f8e",
+  "bytes": 169442
+ },
+ "masakhaner/luo/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/luo/test.txt",
+  "sha256": "0630b7e8867dcd3482a5cd0971cfa27ddfcc5c4af144e93cf8694af4700f28b8",
+  "bytes": 332889
+ },
+ "masakhaner/luo/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/luo/train.txt",
+  "sha256": "2f47f9ccf39bc819d1b44c024fc39a3b04484b360b2701925bbe659cd139e411",
+  "bytes": 1244221
+ },
+ "masakhaner/mos/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/mos/dev.txt",
+  "sha256": "ffff7e0e5dced9dadcf05e96a585a181bc4dda044b3d0d44156dc59eb0923f58",
+  "bytes": 122291
+ },
+ "masakhaner/mos/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/mos/test.txt",
+  "sha256": "45d6354600b4f082237fc434b9174b9d04ec2f94e920c2037796f44cb5671826",
+  "bytes": 202965
+ },
+ "masakhaner/mos/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/mos/train.txt",
+  "sha256": "00dd6ff8fc4b0d0c2ab40ed3709e200882361e7bdda0b5cc24ef507811bf260b",
+  "bytes": 910893
+ },
+ "masakhaner/nya/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/nya/dev.txt",
+  "sha256": "d689023abfe1008453ba2b940f7ff9f30c7c62bb7ba93de3697043f2572cb6c3",
+  "bytes": 233433
+ },
+ "masakhaner/nya/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/nya/test.txt",
+  "sha256": "f6b0a9e0a3ab1e806090e1200b2e57057e71699ec435831f511504365c45e4bd",
+  "bytes": 473764
+ },
+ "masakhaner/nya/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/nya/train.txt",
+  "sha256": "8b4547976a24e14d9f82054d424a6df9b03592ed4e785ac843a1c6b8f6eeb87d",
+  "bytes": 1699657
+ },
+ "masakhaner/pcm/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/pcm/dev.txt",
+  "sha256": "78b78e2ebe7a66e687216aaa205b792f1f04533382df5d8179a5b05a01c70fa6",
+  "bytes": 164394
+ },
+ "masakhaner/pcm/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/pcm/test.txt",
+  "sha256": "9372969a757e73d2cb1eda46c8aa08f4d5dba7d2b88235fa255e576e65b2e055",
+  "bytes": 310715
+ },
+ "masakhaner/pcm/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/pcm/train.txt",
+  "sha256": "cfeb244f42664d88d703308ae78b30efd96e01ee47599589bb400a37d5e0465e",
+  "bytes": 1070528
+ },
+ "masakhaner/sna/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/sna/dev.txt",
+  "sha256": "8d2fbd73c8821eb26b5704d6db0ef3e3652c974c3d8d3c1a783951021cacfa4a",
+  "bytes": 206472
+ },
+ "masakhaner/sna/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/sna/test.txt",
+  "sha256": "11e5d87026a333ff8744ae25bac09ea452fe8c841ec05919c951a57a360dc114",
+  "bytes": 392698
+ },
+ "masakhaner/sna/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/sna/train.txt",
+  "sha256": "4f420d98e3ade1144bf977f3ea73ed85473eb92ca593851e59c340e14f343c92",
+  "bytes": 1400993
+ },
+ "masakhaner/swa/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/swa/dev.txt",
+  "sha256": "9fb0d2c4e5b98e8b45bcc275bd63c08ac9b71dc8d40c187bfc0883d89dab86a0",
+  "bytes": 217848
+ },
+ "masakhaner/swa/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/swa/test.txt",
+  "sha256": "8a165881018514d8e24333e6e785f7e1774d0cdbde56cbc39b76dc87db7235d8",
+  "bytes": 442859
+ },
+ "masakhaner/swa/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/swa/train.txt",
+  "sha256": "bdc27d69d5fb4555e988490cc8bcdd4d7516fa3d81cb838ebe978418e52d13d1",
+  "bytes": 1520115
+ },
+ "masakhaner/tsn/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/tsn/dev.txt",
+  "sha256": "237ec6ae77d97c1c6d6747ae84efddf0a31fb63766076f43e3b0cb3b302b0aba",
+  "bytes": 107420
+ },
+ "masakhaner/tsn/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/tsn/test.txt",
+  "sha256": "495aa5fcef618b25f75a7b652e3da66c16076f5f0f6b7e4a9df1fdf97ebfa114",
+  "bytes": 203068
+ },
+ "masakhaner/tsn/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/tsn/train.txt",
+  "sha256": "67681289bce4183df1d6ea6cd1c13a537cad845ef4294b6bffb3be235e46732e",
+  "bytes": 742017
+ },
+ "masakhaner/twi/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/twi/dev.txt",
+  "sha256": "21ba2b19cbb15835be77facaa7278c6352268454d0ee76b8d534fc61ba2e6353",
+  "bytes": 108256
+ },
+ "masakhaner/twi/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/twi/test.txt",
+  "sha256": "fd47aa9e7f6ac36b3210d3482fe348406981d63c9c0d2b5a32bcb6eecb91702a",
+  "bytes": 209859
+ },
+ "masakhaner/twi/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/twi/train.txt",
+  "sha256": "486242d83412106ef4511629e99950fb6fe82dabbcda7dfd28bea9aa081ae28d",
+  "bytes": 836743
+ },
+ "masakhaner/wol/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/wol/dev.txt",
+  "sha256": "c7873a6fc7007fede9b2b4ec93313696e5dc9a7c83c212e8335739a9c1fe4914",
+  "bytes": 137597
+ },
+ "masakhaner/wol/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/wol/test.txt",
+  "sha256": "efb2fef612e86ceff6f8340f6dc9f8c45cef585c9dd814e140a8f90d1731c7c8",
+  "bytes": 269040
+ },
+ "masakhaner/wol/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/wol/train.txt",
+  "sha256": "e5a29d65e67a444d26fec4ab1b9806d9db9e5222af709498bacbaf90847e1e11",
+  "bytes": 877824
+ },
+ "masakhaner/xho/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/xho/dev.txt",
+  "sha256": "a24a97ef218c724330ea902fb14f764231ff9900812da90ca359b09ada28b982",
+  "bytes": 146615
+ },
+ "masakhaner/xho/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/xho/test.txt",
+  "sha256": "b260ab77df44f95c6cba622c6d553febf68fae1fca2a3930eed65b6f229cf2eb",
+  "bytes": 269063
+ },
+ "masakhaner/xho/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/xho/train.txt",
+  "sha256": "700e5abdbe655967098887d2d7d798dee8cc76b9450b06bcb20a893f77e5e256",
+  "bytes": 860030
+ },
+ "masakhaner/yor/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/yor/dev.txt",
+  "sha256": "7b14a2a6abede574ab0abcbb59f06ba6fbf20629fa86dc660f9fec9a6dfa9441",
+  "bytes": 220135
+ },
+ "masakhaner/yor/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/yor/test.txt",
+  "sha256": "08a4b4cffa1ac1d80217cb371f6bacd13deaeed6c0fa43af5e69f13c42bc6ccd",
+  "bytes": 445732
+ },
+ "masakhaner/yor/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/yor/train.txt",
+  "sha256": "0be68a94d2433677d08c9895f29cd246dff5c199f0e80face6db69f8fccbc94d",
+  "bytes": 1770270
+ },
+ "masakhaner/zul/dev.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/zul/dev.txt",
+  "sha256": "8bb6b06e6c4a347e458ce76df17e3ca646ff34b79ecd0037e69f06a0ac75a35d",
+  "bytes": 130933
+ },
+ "masakhaner/zul/test.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/zul/test.txt",
+  "sha256": "06e982fa6feb51c799a2fae33fd9fa5f5a40ebd0a6a798c233d9ca958c202e5b",
+  "bytes": 262595
+ },
+ "masakhaner/zul/train.txt": {
+  "url": "https://raw.githubusercontent.com/masakhane-io/masakhane-ner/ba5843cd08aa491d5f96a5e809e71eb9ec461391/MasakhaNER2.0/data/zul/train.txt",
+  "sha256": "88ffbf188731aa9001a328b1c111da67e80367139e6425547304207d616ae5ab",
+  "bytes": 885990
+ },
+ "masakhapos/bam/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/bam/test-00000-of-00001.parquet",
+  "sha256": "ac13a27c29f886f12b2fcc36b97f13af2e196e7923cc2c3bdd5f99580ef757bd",
+  "bytes": 57860
+ },
+ "masakhapos/bam/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/bam/train-00000-of-00001.parquet",
+  "sha256": "4f675a07de2632647287518c9aa333c610554b858ef89f7a68ec243d8ecb63ed",
+  "bytes": 77164
+ },
+ "masakhapos/bam/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/bam/validation-00000-of-00001.parquet",
+  "sha256": "3ac11805029c53a33d134fc70955c0740b4b12ed39b308e693af0690aee7752f",
+  "bytes": 19725
+ },
+ "masakhapos/bbj/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/bbj/test-00000-of-00001.parquet",
+  "sha256": "9b3cf40594b0035dac288d4652a89032864dfea96a81d318c36e6546b62d8232",
+  "bytes": 42408
+ },
+ "masakhapos/bbj/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/bbj/train-00000-of-00001.parquet",
+  "sha256": "9e7e765186c20948027980605c1bbc9c17f5280388e8fd4a37b718953a0d199f",
+  "bytes": 52787
+ },
+ "masakhapos/bbj/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/bbj/validation-00000-of-00001.parquet",
+  "sha256": "e84d19d7d0f4ada7d5c7779bca17e739d4f2e9a299991efe9c56cc9968108cfc",
+  "bytes": 14818
+ },
+ "masakhapos/ewe/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/ewe/test-00000-of-00001.parquet",
+  "sha256": "fc64424b1732af9c5037bc43fe3ac2ee4d9ece96bfb442c8abc882804818c911",
+  "bytes": 45571
+ },
+ "masakhapos/ewe/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/ewe/train-00000-of-00001.parquet",
+  "sha256": "7ee1e14d576147701c3b1745c1cedcb39a36c628e4d5878cd9903770e8d192f5",
+  "bytes": 60976
+ },
+ "masakhapos/ewe/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/ewe/validation-00000-of-00001.parquet",
+  "sha256": "e76cdefa44bd7baefc1d4eac61c72caf7ffa5fe03cb76bdfb113c79b3e2ad09c",
+  "bytes": 13279
+ },
+ "masakhapos/fon/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/fon/test-00000-of-00001.parquet",
+  "sha256": "607e3432969ce8ef3d19e465ffcf4904c58a422978e0e45e4e214d5570c0ff13",
+  "bytes": 63023
+ },
+ "masakhapos/fon/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/fon/train-00000-of-00001.parquet",
+  "sha256": "e9c35004a06bb2c6e20cf235f9cff68bdecf31228b938682bb9fd3e4397ac4fa",
+  "bytes": 70726
+ },
+ "masakhapos/fon/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/fon/validation-00000-of-00001.parquet",
+  "sha256": "a1976f37029da16f262ee520d620c6e59714685898042f300b8c93c4046b05be",
+  "bytes": 18276
+ },
+ "masakhapos/hau/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/hau/test-00000-of-00001.parquet",
+  "sha256": "d709d17930a1fd1db15b010a5f7c4880e6ec386dafdbeefbc8cd9d6513f974d9",
+  "bytes": 56439
+ },
+ "masakhapos/hau/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/hau/train-00000-of-00001.parquet",
+  "sha256": "8524035fdfa02a062a98fb6d6fc68c7bf0642550d9f9413f318f154286a0b29f",
+  "bytes": 73838
+ },
+ "masakhapos/hau/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/hau/validation-00000-of-00001.parquet",
+  "sha256": "a189631930629b7f1f8e4bb028646207a90e701194d799f80f7ae90ad180a3b8",
+  "bytes": 17845
+ },
+ "masakhapos/ibo/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/ibo/test-00000-of-00001.parquet",
+  "sha256": "606aa52efa542c66c7afd06124444c63a817b7041a2d276519b8e91de3b4c4e8",
+  "bytes": 76044
+ },
+ "masakhapos/ibo/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/ibo/train-00000-of-00001.parquet",
+  "sha256": "e190a6385912bb5d98708c23205be7b14bf6619b5c711290f949b6115f4d71b1",
+  "bytes": 92512
+ },
+ "masakhapos/ibo/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/ibo/validation-00000-of-00001.parquet",
+  "sha256": "e8c0b6e7612aa556d19c0832ec5b39785341e7be75aceb5187afbca74f0fdd11",
+  "bytes": 20928
+ },
+ "masakhapos/kin/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/kin/test-00000-of-00001.parquet",
+  "sha256": "42fda613560184faaae367f4e0d07a43d6d891c9f70551d89947212edb04ae5b",
+  "bytes": 69159
+ },
+ "masakhapos/kin/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/kin/train-00000-of-00001.parquet",
+  "sha256": "36cfedada5dcc178f961b63075b8a0ddc4bfd4c20f5d1aeeb9367c8fc49f4fe4",
+  "bytes": 84931
+ },
+ "masakhapos/kin/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/kin/validation-00000-of-00001.parquet",
+  "sha256": "bdc6d35da86d407343412d3d0209ee32bd2c14e56e10a0b1fe7e09543c345d89",
+  "bytes": 24315
+ },
+ "masakhapos/lug/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/lug/test-00000-of-00001.parquet",
+  "sha256": "7dac8fad492c07d8c277a7025e13bfcc6b1429ec759037e47e9e96f76f98ad32",
+  "bytes": 52391
+ },
+ "masakhapos/lug/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/lug/train-00000-of-00001.parquet",
+  "sha256": "fd3f7348855e5c21d0e6adf31bf10e087b629d3e7b7dc4a464f00ca7858f12db",
+  "bytes": 64446
+ },
+ "masakhapos/lug/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/lug/validation-00000-of-00001.parquet",
+  "sha256": "5d090326117c439ac9d6d53b026b90d59e955f4c4fa9086b48dd8cd3ca9b516f",
+  "bytes": 15308
+ },
+ "masakhapos/luo/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/luo/test-00000-of-00001.parquet",
+  "sha256": "7763832fee4ba9c445ca3f09560520edce23717a62c1731bfd8b854cddde9bcb",
+  "bytes": 62265
+ },
+ "masakhapos/luo/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/luo/train-00000-of-00001.parquet",
+  "sha256": "80ecd14d2d2425d7bd3c35943b7f052c879e82d16c78efc6697d58580e00a94e",
+  "bytes": 84688
+ },
+ "masakhapos/luo/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/luo/validation-00000-of-00001.parquet",
+  "sha256": "4407049b7e564ef442f36ea93e6840dbc39f264345d60f55384724b39c8a1165",
+  "bytes": 18918
+ },
+ "masakhapos/mos/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/mos/test-00000-of-00001.parquet",
+  "sha256": "1bb85978ef9c789f558cb6c05b7b719ef7697f10aa05ba8c96de702424ff23b3",
+  "bytes": 50498
+ },
+ "masakhapos/mos/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/mos/train-00000-of-00001.parquet",
+  "sha256": "abdbaf2539612fdfad9deaeb2cafcf551c5f0a904dd10e914fbc842eb7176c61",
+  "bytes": 69468
+ },
+ "masakhapos/mos/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/mos/validation-00000-of-00001.parquet",
+  "sha256": "305da46513e60a736bec5636ba274d56fac49d0fd17d4c7f673424e1632f02dc",
+  "bytes": 13416
+ },
+ "masakhapos/nya/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/nya/test-00000-of-00001.parquet",
+  "sha256": "68eeb7fe55ab48885b14b482ff544a67c24f9952595839050925f96c8e4664ae",
+  "bytes": 54222
+ },
+ "masakhapos/nya/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/nya/train-00000-of-00001.parquet",
+  "sha256": "c97760f35e08337a6dd965999e377d3d988f4b469104b22c820263227b6efd86",
+  "bytes": 65128
+ },
+ "masakhapos/nya/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/nya/validation-00000-of-00001.parquet",
+  "sha256": "e2f3792255745e205d2be36b381ec3bd90c1430bfc91c9eb28d3815f7d4f2927",
+  "bytes": 18528
+ },
+ "masakhapos/pcm/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/pcm/test-00000-of-00001.parquet",
+  "sha256": "4f68da4f513619671990b68a6bb4150b4f4fc5941b58ea95b8a7e5250622f959",
+  "bytes": 59248
+ },
+ "masakhapos/pcm/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/pcm/train-00000-of-00001.parquet",
+  "sha256": "c24f3aff8f69d7128cec7bac0161619510d1e9f5d7a1dbee40cc329df39a4401",
+  "bytes": 71645
+ },
+ "masakhapos/pcm/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/pcm/validation-00000-of-00001.parquet",
+  "sha256": "9b14bc898f5095a11548d769dee2131270b577083a08b29fd732011f0b34b0b1",
+  "bytes": 22902
+ },
+ "masakhapos/sna/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/sna/test-00000-of-00001.parquet",
+  "sha256": "d19f1638594abbdb363247d2b86d2668d9f077999dd2370774020d6670d01157",
+  "bytes": 68534
+ },
+ "masakhapos/sna/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/sna/train-00000-of-00001.parquet",
+  "sha256": "d4d7168df793e9a1f110995c1baaf1a5de2e8336f848a5eb22695014fc91f885",
+  "bytes": 88915
+ },
+ "masakhapos/sna/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/sna/validation-00000-of-00001.parquet",
+  "sha256": "7b20f20af9cb1b046f8dd5a45556bb7bd2cfc0f9cbf83ee27ed2a5e9fe826179",
+  "bytes": 21496
+ },
+ "masakhapos/swa/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/swa/test-00000-of-00001.parquet",
+  "sha256": "56704f9e072a2de8fc09de5904187b12440e92736133c938bac99aced55514c3",
+  "bytes": 67702
+ },
+ "masakhapos/swa/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/swa/train-00000-of-00001.parquet",
+  "sha256": "e777b8bf3566309e45db9ee03c61ffdb13ac03246a43fbcb774607ffb67ee494",
+  "bytes": 87118
+ },
+ "masakhapos/swa/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/swa/validation-00000-of-00001.parquet",
+  "sha256": "f0718d8cba5a7233f46d50f0a46b3279a890f1979ffdb3515d2fabef02722955",
+  "bytes": 20841
+ },
+ "masakhapos/tsn/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/tsn/test-00000-of-00001.parquet",
+  "sha256": "fc178955f56cd34af4249dd09162d869ff8fc0796d997d2724bf3b351c6d0ae9",
+  "bytes": 55569
+ },
+ "masakhapos/tsn/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/tsn/train-00000-of-00001.parquet",
+  "sha256": "b1d311fa261df52923af1963bb149205de7a3f7504c61bef1a7e051ca9bd418a",
+  "bytes": 81260
+ },
+ "masakhapos/tsn/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/tsn/validation-00000-of-00001.parquet",
+  "sha256": "8ce3b9875d2980d616ff3ed29ae1f142d0736a5afe2cdc3c8cb7a3bbf09da87a",
+  "bytes": 18215
+ },
+ "masakhapos/twi/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/twi/test-00000-of-00001.parquet",
+  "sha256": "43cdd01cd6ab0547a51ef204d3e5376bb6c409b01f753d5a4e14c346c644b6db",
+  "bytes": 58538
+ },
+ "masakhapos/twi/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/twi/train-00000-of-00001.parquet",
+  "sha256": "7dba9c8ca0a5c5e6e59040211337b2eeff38237863760a72c487f2d65abc3b71",
+  "bytes": 83400
+ },
+ "masakhapos/twi/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/twi/validation-00000-of-00001.parquet",
+  "sha256": "30c9dd09cae05ea15cbbe2ad293feefdc7d19c5fec9b7ddcfbfb3f2ad51e6971",
+  "bytes": 17291
+ },
+ "masakhapos/wol/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/wol/test-00000-of-00001.parquet",
+  "sha256": "78571c783fdea16664849e0034cb65f16695ea8e9d232b9c54e17694ae715ed8",
+  "bytes": 66886
+ },
+ "masakhapos/wol/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/wol/train-00000-of-00001.parquet",
+  "sha256": "d3bb2dddf4cb6de8c86972b04317f0abe27a1c762f4cfdd9ca973abf0ce27638",
+  "bytes": 80002
+ },
+ "masakhapos/wol/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/wol/validation-00000-of-00001.parquet",
+  "sha256": "99248c68cd143ee20f0e53ac1491791fb90adb31e6221bea6ecd4b08ef017c49",
+  "bytes": 21736
+ },
+ "masakhapos/xho/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/xho/test-00000-of-00001.parquet",
+  "sha256": "3055de8cb5124b96992922213379d9d9254b75de2c666cde2c4c83d1604bb5a4",
+  "bytes": 66499
+ },
+ "masakhapos/xho/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/xho/train-00000-of-00001.parquet",
+  "sha256": "a48386ac27bdaf3eef34d6abfdb0095d8ef9e5ee5d5e10c02ef6cd87ab7b25f6",
+  "bytes": 88501
+ },
+ "masakhapos/xho/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/xho/validation-00000-of-00001.parquet",
+  "sha256": "cc06e128e0684cc1600fa4e06d91db28694e0620fe2b8666d2c32b2d211a2555",
+  "bytes": 19891
+ },
+ "masakhapos/yor/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/yor/test-00000-of-00001.parquet",
+  "sha256": "1fed43f673d77db6f91ffdd6dccf9dce4aa8ef3dbe5a4689aa7a01f2fc8fd837",
+  "bytes": 66258
+ },
+ "masakhapos/yor/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/yor/train-00000-of-00001.parquet",
+  "sha256": "37f1ab10560c8baf97274d906560319864ca9452d260d04e3cf72f8488330270",
+  "bytes": 80748
+ },
+ "masakhapos/yor/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/yor/validation-00000-of-00001.parquet",
+  "sha256": "0a256650232ed24d52944d8e97260ef1562ed14b1b78573ec3d1515dfacce52e",
+  "bytes": 20014
+ },
+ "masakhapos/zul/test.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/zul/test-00000-of-00001.parquet",
+  "sha256": "4fe0a2c4e42ff2efd7046f9041a5694bd39b6831c5dc74f61864a28e9f18a87c",
+  "bytes": 61596
+ },
+ "masakhapos/zul/train.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/zul/train-00000-of-00001.parquet",
+  "sha256": "5a77eb986081db7df3cda4999e51583ec7275c1724fa72818b83ee19b771b8c1",
+  "bytes": 79960
+ },
+ "masakhapos/zul/validation.parquet": {
+  "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/zul/validation-00000-of-00001.parquet",
+  "sha256": "db2b767b74d3a9608d946f04038c503e072caad090b6635c484836ad58860e0b",
+  "bytes": 19078
+ }
+}
