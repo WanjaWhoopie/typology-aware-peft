@@ -1,0 +1,9 @@
+{
+ "orthography": {
+  "MP26": "Marais & Pretorius (2026), Word segmentation for UD: a comparison of isiZulu and Sepedi, UDW 2026",
+  "P09": "Pretorius, Berg, Pretorius & Viljoen (2009), Setswana tokenisation and computational verb morphology: facing the challenge of a disjunctive orthography, AfLaT 2009",
+  "K16": "Keet (2016), An assessment of orthographic similarity measures for several African languages, arXiv:1608.03065 (UDHR word lengths: isiZulu, isiXhosa, isiNdebele, Shona, Runyankore cluster together)"
+ },
+ "grambank": "https://raw.githubusercontent.com/grambank/grambank/37f73da55cf8b426c82383f46a972bc59ce6cf76/cldf/*.csv",
+ "wals": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/*.csv"
+}

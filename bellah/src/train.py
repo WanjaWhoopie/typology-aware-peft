@@ -38,6 +38,11 @@ import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
 
+try:
+    import fcntl  # noqa: E402
+except ImportError:  # Windows: no locking, so give each job its own --out there
+    fcntl = None
+
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 from torch.utils.data import DataLoader  # noqa: E402
@@ -54,6 +59,14 @@ import peft_setup as P  # noqa: E402
 
 MODEL = "Davlan/afro-xlmr-large-76L"
 MODEL_REVISION = "14a5ee38911f7f9992cf7a1c5fcd1588d9d14319"  # Hugging Face commit, last changed 2025-01-12
+
+
+def append_lines(path, lines):
+    """Append whole lines under an exclusive lock, so two jobs (one per GPU) can share one --out folder."""
+    with open(path, "a", encoding="utf-8") as f:
+        if fcntl:
+            fcntl.flock(f, fcntl.LOCK_EX)  # released when the file closes
+        f.write("".join(lines))
 
 
 def git_state():
@@ -160,7 +173,7 @@ def train_one(srcs, subset, seed, data, labels, tok, args, device, amp_dtype, ou
     scaler = torch.amp.GradScaler(device.type, enabled=(amp_dtype == torch.float16))
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats()
-    t0, step, history, skipped = time.time(), 0, [], 0
+    t0, step, history, skipped, ada_step = time.time(), 0, [], 0, 0
     best, best_epoch, best_state, epochs_run = -1.0, 0, None, 0
     for epoch in range(1, args.epochs + 1):
         epochs_run = epoch
@@ -175,34 +188,41 @@ def train_one(srcs, subset, seed, data, labels, tok, args, device, amp_dtype, ou
             scaler.step(opt)
             scaler.update()
             if args.method == "adalora":
-                # AdaLoRA is called on every step (its schedule counts steps). On an fp16 overflow step the scaler
-                # skips the update and the gradients are not finite: zero them so they add no importance signal.
-                if not torch.isfinite(norm):
+                # AdaLoRA's schedule counts its own steps. An fp16 overflow step (the scaler skips it; the gradients
+                # are not finite) is left out entirely: it neither feeds the importance scores nor advances the
+                # schedule. (Zeroing those gradients instead left all-zero scores, and pruned every rank.)
+                if torch.isfinite(norm):
+                    model.base_model.update_and_allocate(ada_step)
+                    ada_step += 1
+                else:
                     skipped += 1
-                    for p in params:
-                        if p.grad is not None:
-                            p.grad.zero_()
-                model.base_model.update_and_allocate(step)
             opt.zero_grad(set_to_none=True)
             sched.step()
             step += 1
         dev_r = evaluate(args.task, model, dev, labels, collate, device, amp_dtype)
         history.append(round(dev_r["score"], 5))
         print(f"    epoch {epoch:2d}  loss {loss.item():.3f}  dev {args.metric} {dev_r['score']:.3f}", flush=True)
-        if epoch < min_epoch:
-            continue  # AdaLoRA: only checkpoints after its budget schedule has finished are eligible
+        if epoch < min_epoch or (args.method == "adalora" and not P.adalora_budget_fixed(model, ada_step)):
+            continue  # AdaLoRA: only checkpoints after its final budget step are eligible
         if dev_r["score"] > best:
             best, best_epoch = dev_r["score"], epoch
             best_state = {n: p.detach().cpu().clone() for n, p in model.named_parameters() if n in trainable}
         elif args.patience and epoch - best_epoch >= args.patience:
             print(f"    early stop: no dev improvement for {args.patience} epochs", flush=True)
             break
-    model.load_state_dict(best_state, strict=False)
+    if best_state is None:  # AdaLoRA never reached its final budget step (e.g. a smoke run): keep the last epoch
+        best, best_epoch = dev_r["score"], epochs_run
+        print("    WARNING: AdaLoRA did not reach its final budget step; the last epoch is kept and the run is "
+              "flagged (adalora_budget_reached false).", flush=True)
+    else:
+        model.load_state_dict(best_state, strict=False)
     seconds = time.time() - t0
     peak = torch.cuda.max_memory_allocated() / 1e9 if device.type == "cuda" else None
     if args.method == "adalora":
         info["adalora_effective_params"] = P.adalora_effective_params(model)
         info["adalora_skipped_steps"] = skipped
+        info["adalora_steps"] = ada_step
+        info["adalora_budget_reached"] = P.adalora_budget_fixed(model, ada_step)
     safe = rid.replace("/", "-")
     if args.method != "full" and not args.no_adapter:
         model.save_pretrained(out / "adapters" / safe)
@@ -311,9 +331,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     runs_f, res_f = out / "runs.jsonl", out / "results.jsonl"
     done = {json.loads(l)["run_id"] for l in runs_f.read_text().splitlines()} if runs_f.exists() else set()
-    with open(out / "sessions.jsonl", "a", encoding="utf-8") as f:
-        f.write(json.dumps({"started": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                            "args": {k: v for k, v in vars(args).items() if k != "env"}, **args.env}) + "\n")
+    append_lines(out / "sessions.jsonl", [json.dumps({"started": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                                                      "args": {k: v for k, v in vars(args).items() if k != "env"},
+                                                      **args.env}) + "\n"])
 
     tok = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
     groups = [list(args.train_langs)] if args.pool else [[l] for l in args.train_langs]
@@ -331,11 +351,8 @@ def main():
         rid = make_run_id(args, srcs, sub, seed)
         print(f"[{i}/{len(todo)}] {rid}", flush=True)
         run, rows = train_one(srcs, sub, seed, data, labels, tok, args, device, amp_dtype, out, rid)
-        with open(res_f, "a", encoding="utf-8") as f:
-            for r in rows:
-                f.write(json.dumps(r, default=float) + "\n")
-        with open(runs_f, "a", encoding="utf-8") as f:  # written last, so a crash re-runs this job
-            f.write(json.dumps(run, default=float) + "\n")
+        append_lines(res_f, [json.dumps(r, default=float) + "\n" for r in rows])
+        append_lines(runs_f, [json.dumps(run, default=float) + "\n"])  # written last, so a crash re-runs this job
         diag = [r["score"] for r in rows if r["tgt"] in srcs]
         elapsed = time.time() - t_start
         shown = (f"test {args.metric} on training language(s) {np.mean(diag):.3f}" if diag

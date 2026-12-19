@@ -1,0 +1,253 @@
+# Pre-registration (Step 0)
+
+**Date:** 17 December 2026. **Status:** agreed. On 17 December 2026 Bellah reported the supervisor's approval to proceed. That approval is taken to cover the recommended option for each of decisions D1–D6 (Section 10) unless the supervisor says otherwise. This file has to be committed before any Step 3 result is looked at.
+
+**Origin of each rule:** marked **[Design]** when it comes from `start-over-research-design.md`, and **[Proposed]** when this draft adds or sharpens it. The approval of 17 December 2026 is taken to cover every [Proposed] item unless the supervisor says otherwise.
+
+**Results:** none are reported here. Every threshold is fixed before any Step 3 result exists.
+
+Anything not fixed here, or changed after a result is seen, is reported as **exploratory**.
+
+---
+
+## 1. Questions
+
+| RQ | Question | Primary test | Falsified if |
+|---|---|---|---|
+| RQ1 Gap | Where does standard PEFT fall short: within a language, with little data, or across languages? | Step 3, Gate A | LoRA's shortfall is within the noise floor in every regime [Design] |
+| RQ2 Signal | Does the best PEFT setup (where parameters go; which source languages help) differ between languages, and does typology predict the difference better than family? | Step 4, Gate B | The per-language advantage is within the noise floor, or typology predicts no better than family [Design] |
+| RQ3 Method | Does a setup chosen from typology beat uniform LoRA, AdaLoRA and a shuffled-typology control at equal budget on held-out languages? | Step 5 | The method is no better than the shuffled control or AdaLoRA [Design] |
+| RQ4 Discovery | Can typology measured from raw text replace database features without losing the gain? | Step 6 | Raw-text features keep less than half the gain [Design threshold, fixed here at 50%] |
+
+Efficiency is measured on every run (peak memory, time, trainable parameters) and reported, but it is not a separate question [Design].
+
+## 2. Languages
+
+- **Sample:** to be approved after `language-table.md`. Recommended: 12 languages (isiZulu, isiXhosa, chiShona, chiChewa, Kinyarwanda, Luganda, Swahili, Setswana, Yorùbá, Hausa, Wolof, Twi). Lean alternative: 8.
+- **Gate 0 result:** verb-prefix attachment is tied to family in every sample from these datasets.
+- **Chosen handling: option C** (chosen 17 December 2026; decision D1, covered by the approval of 17 December 2026):
+  - Attachment is tested only within Bantu (Section 7, "Attachment within Bantu").
+  - No result is described as an effect of attachment apart from family.
+  - The two attachment measures (verb length, short function words) are left out of the typology rule in Gate B, which compares typology with family across all languages.
+  - Options A (rewriting isiZulu with prefixes split off) and B (adding Sepedi or Sesotho data) are not pursued.
+
+## 3. Data, model and protocol
+
+| Item | Fixed value | Source |
+|---|---|---|
+| NER data | MasakhaNER 2.0, GitHub commit `ba5843cd08aa491d5f96a5e809e71eb9ec461391`, checksums in `data_manifest.json` | [Design] |
+| POS data | MasakhaPOS, Hugging Face revision `78183f7e6d8d1afb52a193996738df9111ba4789`, checksums in `data_manifest.json` | [Design] |
+| Model | `Davlan/afro-xlmr-large-76L`, revision `14a5ee38911f7f9992cf7a1c5fcd1588d9d14319` | [Design] |
+| Second model (Step 8 only) | AfroXLMR-base or Serengeti: choose before Step 8 | [Design] |
+| Training | Up to 20 epochs, early stopping on dev with patience 5; batch 16; max length 256 pieces; fp16 with loss scaling; deterministic algorithms on | [Design]; values from `src/train.py` |
+| Learning rates | 2e-5 for full fine-tuning; 3e-4 for LoRA and AdaLoRA | [Proposed] |
+| LoRA default | Rank 8 on query and value, all 24 layers, α = 16, dropout 0.1 | Current `train.py` default |
+| AdaLoRA | Starts at about 1.5× the rank, ends at the rank of the LoRA it is compared with; budget schedule over 8 epochs | Current `train.py` |
+| Equal budget | Every arm compared at "equal budget" has the same number of trainable LoRA weights (`--lora_budget_ref`), within one rank step | [Design] |
+| Saved | Every run's adapter, test predictions (top-2), run log with GPU, memory, time, versions and git commit | [Design] |
+
+**On learning rates:**
+- The design asks for the same tuning effort for every method.
+- Proposal: a 3-value grid per method (full fine-tuning 1e-5, 2e-5, 5e-5; LoRA and AdaLoRA 1e-4, 3e-4, 1e-3), on dev, one seed, NER and POS.
+- Run it on two languages that are not used for any held-out evaluation, or, if every language is held out at some point, on all languages at all-data before any other Step 3 run.
+- If the grid is not approved, the defaults above are used for every language and that is stated as a limitation.
+
+## 4. Primary metrics
+
+| Task | Metric | Definition |
+|---|---|---|
+| NER | Entity F1 | Exact span and type match over PER, ORG, LOC, DATE, micro-averaged over the test set (`score()` in `src/token_baseline.py`). Words cut off by the 256-piece limit count as wrong. |
+| POS | Accuracy | Word-level accuracy over all words, punctuation included (same function) |
+
+**Primary statistic:** the difference between two arms, paired by (language, seed, subset), averaged over the languages of a pooling set with equal weight per language [Design].
+
+**Tests:** two-sided sign-flip permutation test over paired runs, exact when there are 16 pairs or fewer, with the Wilcoxon test as a check. The 95% interval comes from a hierarchical bootstrap: seeds, then test sentences, 2,000 resamples. All three are computed by `bellah/src/stats.py compare`. [Design]
+
+**Holm correction:** applied within each family of comparisons, listed in Section 7.
+
+**Single-language claims** [Proposed]:
+- With 5 seeds, the smallest possible exact p-value for one language is 2/32 = 0.0625, so no single-language difference can reach p < 0.05.
+- Single-language statements therefore use the noise-floor rule (Section 5) only, and are described as "above the noise floor", never as significant.
+
+## 5. Noise floor
+
+| Term | Definition | Source |
+|---|---|---|
+| Seed SD (σ) | For each task × regime, the root-mean-square of the per-language standard deviations over seeds of the uniform LoRA baseline (`stats.py noise`) | [Proposed] |
+| Cell noise floor (N) | 1.96 × √2 × σ: how far two single runs of the same setting differ 95% of the time | [Design] "95% range of differences between reruns" |
+| Determinism check | Same setting and same seed, rerun on the same GPU type. Must match to within 0.1 points; if not, that cause is found before Step 4 | [Proposed] |
+
+The first round's POS seed noise was about 0.55 points [Observed, first round]. N is re-measured on the new protocol and the new languages.
+
+## 6. Regimes, seeds and pooling sets
+
+**Regimes** [Design, with the POS correction proposed]:
+
+| Regime | NER | POS |
+|---|---|---|
+| All training data, in-language | yes | yes |
+| 1,000 training sentences, in-language | yes | no: every POS training set has 693–893 sentences |
+| 100 training sentences, in-language | yes | yes |
+| Zero-shot transfer: train on one source language (all data), test on another | all ordered pairs in the sample | all ordered pairs |
+| Few-shot transfer: source adapter, then 100 target sentences | two sources per target: the pooled other languages, and the single best zero-shot source chosen on dev | same |
+
+**Seeds and subsets:**
+- Headline comparisons: seeds 1–5 [Design].
+- Exploratory grids: seeds 1–3 [Design].
+- 100- and 1,000-sentence regimes: 3 training subsets, with a dev set of at most 100 sentences [Design].
+- Few-shot transfer: 3 subsets × 3 seeds [Proposed, to keep the number of runs down].
+- Full fine-tuning: run only in the all-data, in-language regime and the 100-sentence regime. LoRA's gap to full fine-tuning is measured there. [Proposed, from the lean version]
+
+**Pooling sets**, fixed now [Proposed]:
+
+| Set | Languages (12-language sample) |
+|---|---|
+| ALL | all sample languages |
+| BANTU-ATTACHED | isiZulu, isiXhosa, chiShona, chiChewa, Kinyarwanda, Luganda, Swahili |
+| NON-BANTU | Yorùbá, Hausa, Wolof, Twi |
+| BANTU | BANTU-ATTACHED plus Setswana (the within-Bantu attachment analysis) |
+| PREFIXED-NAMES | isiZulu, isiXhosa, chiShona |
+| Setswana | reported on its own, never pooled |
+
+In transfer regimes a cell is a (source, target) pair. Pools are defined by target language, with every source in the sample except the target.
+
+## 7. Gates and success rules
+
+### Gate 0 (Step 1)
+
+Passed for prefixing, noun class or gender, type-token ratio and prefixed names once Wolof and Twi are in. Short function words pass only narrowly (Twi 0.076 against Kinyarwanda 0.112). Failed for verb length in every sample. Both attachment measures are handled as in Section 2.
+
+### Gate A (Step 3), per task × regime
+
+Comparison family for Holm: the regimes of one task.
+
+The regime passes if both hold:
+1. The pooled room to improve, over ALL, has a Holm-adjusted p < 0.05.
+2. Its point estimate is larger than N.
+
+Room to improve is the larger of [Proposed]:
+- full fine-tuning minus LoRA (in the regimes where full fine-tuning runs);
+- in transfer regimes, in-language LoRA (all data) minus transfer LoRA.
+
+Methods are tested only in passing regimes [Design].
+
+### Gate B (Step 4), separately for 4a (where parameters go) and 4b (which sources)
+
+**Options** [Design]:
+- **4a:** uniform LoRA on all 24 layers; LoRA on layers 1–8, 9–16 or 17–24 at three times the rank; attention only; feed-forward only. All at equal budget.
+- **4b:** each single source; all other languages pooled; the best single source per target.
+
+**Selection** [Design, rule 6]:
+- Each language's best option is chosen on dev scores from seeds 1–3.
+- The single overall-best option is the one with the highest mean dev score over all languages from seeds 1–3.
+- Both are scored on test with seeds 4–5.
+
+**Per-language advantage:** test score of the language's own choice minus test score of the overall-best option. Mean of seeds 4 and 5, paired by seed.
+
+**Prediction test** (leave one language out) [Proposed]: for each held-out language, three rules predict its best option from the other languages' dev choices.
+
+| Rule | Prediction |
+|---|---|
+| Typology | Majority choice of the 3 nearest languages by Gower distance (ties: the nearest) over the features that passed Gate 0: prefixing, noun class or gender, type-token ratio, prefixed names, and morphemes per word once computed. Verb length and short function words are left out (Section 2). |
+| Family | Majority choice among the other languages of the same family group (Bantu or not); ties: the overall best |
+| Overall best | The overall-best option fitted without the held-out language |
+| Covariates (reported, not part of the gate) | As Typology, using pretraining exposure, training-set size and pieces per word |
+
+Each rule is scored by the mean test score (seeds 4–5) of the option it predicts, over held-out languages.
+
+**Pass rule:**
+1. Per-language advantage larger than N / √2 in at least 3 languages. N / √2 is the 95% noise range of a 2-seed paired mean. [Design, threshold proposed]
+2. **And** the Typology rule's mean test score is higher than both the Family rule's and the Overall-best rule's. [Design]
+
+With 8–12 languages this test has little power. The number of languages where Typology beats Family, loses or ties is reported alongside the mean.
+
+**If neither 4a nor 4b passes:** Step 5 is skipped and the paper is the analysis paper [Design].
+
+### Attachment within Bantu (Steps 3 and 4) [Proposed, following option C]
+
+- **Languages:** the BANTU pool: 8 languages in the 12-language sample, 5 in the lean 8.
+- **Measure:** verb length (characters per VERB word). Setswana is the only one that writes the prefixes separately; the others differ in degree (7.44–9.41 characters).
+- **Outcomes, per task:**
+  1. LoRA's gap to full fine-tuning, in each regime that passed Gate A;
+  2. each Step 4a option's score minus uniform LoRA's (layers 1–8, 9–16, 17–24, attention only, feed-forward only).
+- **Test:** Spearman correlation between verb length and each outcome across the Bantu languages. Exact permutation p-value: all 8! = 40,320 orderings (5! = 120 in the lean sample). Holm over the outcomes of one task.
+- **Sensitivity:** every correlation is repeated without Setswana. Setswana's own outcome is also compared with the mean of the attached languages, using the noise floor N.
+- **How results are worded:**
+  - Holds with and without Setswana: "within Bantu, longer verbs go with X".
+  - Holds only with Setswana: "Setswana differs from the other Bantu languages in X". Not attributed to attachment, since anything else particular to Setswana could cause it.
+  - Never: "attachment causes X", or "attachment, not family, explains X".
+- **Power:** low with 8 languages and lower with 5. A null result is reported as inconclusive, not as evidence of no effect.
+- **Code:** `bellah/src/stats.py corr`, with `--tgts` for the BANTU pool and `--drop tsn` for the sensitivity check. Checked on 17 December 2026: rho and exact p-values match a brute-force scipy reference.
+
+### Step 5 success (RQ3)
+
+- **Setting:** leave one language out, equal budget, seeds 1–5, only in regimes that passed Gate A, on held-out languages.
+- **Comparisons:** the method minus each of uniform LoRA, AdaLoRA and the same method with shuffled typology features. Shuffled means feature vectors permuted across languages, 3 permutations fixed by seed.
+- **Holm family:** these three comparisons, per task.
+- **Success:** every comparison over ALL has a Holm-adjusted p < 0.05 and a point estimate larger than N. [Design, sharpened]
+- **Also reported, not part of the rule:** MAD-X or TIPA-style adapters, pooled multi-source LoRA, the best single source and IFCLoRA if it runs.
+
+### Step 6 success (RQ4)
+
+- **Retained share:** (raw-text method minus uniform LoRA) divided by (database method minus uniform LoRA), over ALL.
+- **Pass:** the share is at least 0.5 and the raw-text method passes the Step 5 rule against uniform LoRA. Defined only if Step 5 succeeded. [Design: "at least half"; rule proposed]
+
+## 8. Typology features and covariates
+
+**Features**, as measured in `language-table.md` (definitions there):
+
+| Feature | Measure used in analyses |
+|---|---|
+| Verb-prefix attachment | Verb length (characters per VERB word); grammar sources as labels. Within-Bantu analysis only |
+| Separate function words | Share of 1–3-letter AUX, PRON, PART words. Reported; not in the Gate B typology rule |
+| Word-form richness | Type-token ratio over 20,000 words; morphemes per word from Morfessor or gold segmentation when computed (Step 6, or before Step 4 if the predictor needs it) |
+| Prefixing vs. suffixing | WALS 26A, else Grambank prefix share |
+| Noun class or gender | WALS 31A, else Grambank (rule in `language-table.md`) |
+| Prefixed names | Share of entity mentions written lowercase prefix plus capital |
+
+**Covariates:**
+
+| Covariate | Measure |
+|---|---|
+| Family | Narrow Bantu or not (WALS genus) |
+| Pretraining exposure | Word-level pseudo-perplexity on SIB-200 under the pinned model (`src/pseudo_perplexity.py`), measured for every sample language before Step 3 |
+| Training-set size | Sentences, per task |
+| Entity overlap | Matrix in `results/step1/entity_overlap.csv` (NER transfer only) |
+| Pieces per word | Pinned tokenizer, NER training text |
+
+Script is not a covariate: all candidate languages use Latin script.
+
+## 9. What is exploratory
+
+- Every Step 7 analysis: errors by entity type, prefixed names, unseen word forms, long words, layer probes.
+- SIB-200.
+- Any regime, pool, feature or seed set not listed above.
+- Any rule changed after a result is seen. The change and the reason are recorded in this file with a date.
+
+## 10. Decisions for the supervisor (recommended options taken as approved, 17 December 2026)
+
+| # | Decision | Recommendation |
+|---|---|---|
+| D1 | How to handle verb-prefix attachment being tied to family | Chosen on 17 December 2026: option C, test within Bantu only. Needs the supervisor's agreement |
+| D2 | Language sample | 12 languages; lean 8 if compute is short |
+| D3 | Learning-rate grid for every method, or fixed defaults | The grid: the design requires equal tuning effort |
+| D4 | Practical threshold: N for pooled comparisons (strict), or only the statistical rule | N, as written: a pooled gain smaller than one run's noise is hard to act on |
+| D5 | The Gate B prediction rules (3 nearest neighbours by Gower distance; family majority) | As written |
+| D6 | Few-shot transfer from two sources per target instead of all pairs | As written; all pairs need 132 source–target pairs instead of 24 for 12 languages (5.5 times the runs), or 56 instead of 16 for 8 |
+
+Once agreed, this file is committed and every later change is dated here.
+
+## 11. Dated changes and clarifications
+
+**17 December 2026, before any Step 3 run:**
+
+1. **Sample:** the 12 languages of Section 2.
+2. **Learning rates:** the grid of Section 3 runs on all 12 languages (every language is held out at some point). It uses all data, seed 1, both tasks and every method.
+   - One learning rate is chosen per task and method: the one with the highest mean dev score over the 12 languages.
+   - Ties go to the default (2e-5 for full fine-tuning, 3e-4 otherwise).
+   - Test scores are never used for the choice.
+3. **Reuse of grid runs:** the grid runs evaluate on all 12 test sets and keep their adapters and predictions. The runs at the chosen learning rate then count as seed 1 of the Step 3 all-data baselines, in-language and zero-shot. Seeds 2–5 run afterwards with the chosen rate.
+4. **Pipeline checks before the grid:**
+   - AdaLoRA at full length on a GPU must reach its final budget (`adalora_budget_reached`).
+   - Two identical runs (same setting, same seed) must agree to within 0.1 points (Section 5).
+

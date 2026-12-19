@@ -92,13 +92,27 @@ def build(model, method, args, total_steps):
     return get_peft_model(model, cfg), info
 
 
+def adalora_budget_fixed(model, steps_done):
+    """True once AdaLoRA has run its final budget step (step total_step - tfinal), after which the ranks are fixed."""
+    cfg = model.peft_config["default"]
+    return steps_done > cfg.total_step - cfg.tfinal
+
+
 def adalora_effective_params(model):
-    """LoRA weights still active under AdaLoRA: pruned ranks have their singular value (lora_E) set to zero, so the
-    active rank of a module is its count of non-zero lora_E entries, and each active rank costs in + out weights."""
+    """LoRA weights AdaLoRA keeps: per module, the ranks its rank_pattern keeps (all initial ranks while no budget
+    step has run yet); each rank costs in + out weights."""
+    pattern = model.peft_config["default"].rank_pattern or {}
     params = dict(model.named_parameters())
-    total = 0
+    total, matched = 0, 0
     for name, e in params.items():
         if ".lora_E." in name:
             a, b = params[name.replace(".lora_E.", ".lora_A.")], params[name.replace(".lora_E.", ".lora_B.")]
-            total += int((e.detach() != 0).sum()) * (a.shape[1] + b.shape[0])
+            # live model: keyed without the "base_model.model." prefix (roberta...lora_E.default); a saved adapter
+            # config also drops the adapter name (roberta...lora_E)
+            short = name.split("base_model.model.", 1)[-1]
+            mask = next((pattern[k] for k in (name, short, short.rsplit(".", 1)[0]) if k in pattern), None)
+            matched += mask is not None
+            total += (e.shape[0] if mask is None else int(sum(bool(x) for x in mask))) * (a.shape[1] + b.shape[0])
+    if pattern and not matched:
+        raise RuntimeError("AdaLoRA rank_pattern keys do not match the model's parameter names")
     return total

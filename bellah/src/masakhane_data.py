@@ -27,6 +27,7 @@ LANGS = ["bam", "bbj", "ewe", "fon", "hau", "ibo", "kin", "lug", "luo", "mos",
 # Candidate sample from the design (Step 1 fixes the final list): 8 Bantu languages plus Yoruba and Hausa.
 CORE = ["zul", "xho", "sna", "nya", "tsn", "kin", "lug", "swa", "yor", "hau"]
 BANTU = {"zul", "xho", "sna", "nya", "tsn", "kin", "lug", "swa"}
+SAMPLE = CORE + ["wol", "twi"]  # the agreed 12-language sample (preregistration.md, Section 2)
 SPLITS = ("train", "validation", "test")
 
 NER_COMMIT = "ba5843cd08aa491d5f96a5e809e71eb9ec461391"     # masakhane-io/masakhane-ner, main on 2025-10-15

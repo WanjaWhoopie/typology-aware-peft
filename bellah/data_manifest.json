@@ -598,5 +598,85 @@
   "url": "https://huggingface.co/datasets/masakhane/masakhapos/resolve/78183f7e6d8d1afb52a193996738df9111ba4789/zul/validation-00000-of-00001.parquet",
   "sha256": "db2b767b74d3a9608d946f04038c503e072caad090b6635c484836ad58860e0b",
   "bytes": 19078
+ },
+ "sib200/hau_Latn/test.tsv": {
+  "url": "https://huggingface.co/datasets/Davlan/sib200/resolve/38977a667f6fc264d5c26ec57a01e16db040b358/data/hau_Latn/test.tsv",
+  "sha256": "d8c32b380a412a92f9e6b38e536342af6ab787696a273681f2508b97472c7b26",
+  "bytes": 32314
+ },
+ "sib200/kin_Latn/test.tsv": {
+  "url": "https://huggingface.co/datasets/Davlan/sib200/resolve/38977a667f6fc264d5c26ec57a01e16db040b358/data/kin_Latn/test.tsv",
+  "sha256": "4f4c20016ca208bc6774c876c7ca3c0fe16af3ca51b452ead34792978805ba42",
+  "bytes": 34158
+ },
+ "sib200/lug_Latn/test.tsv": {
+  "url": "https://huggingface.co/datasets/Davlan/sib200/resolve/38977a667f6fc264d5c26ec57a01e16db040b358/data/lug_Latn/test.tsv",
+  "sha256": "2de8d1fec85600884cfaf11913b3fdbd45ff1faf5b16dab98a981f735ba2f65b",
+  "bytes": 30888
+ },
+ "sib200/nya_Latn/test.tsv": {
+  "url": "https://huggingface.co/datasets/Davlan/sib200/resolve/38977a667f6fc264d5c26ec57a01e16db040b358/data/nya_Latn/test.tsv",
+  "sha256": "7ebcf4ba8015654e9527b1c511e1f1e42858f3eb08df1a131e827c3a84e140e1",
+  "bytes": 33179
+ },
+ "sib200/sna_Latn/test.tsv": {
+  "url": "https://huggingface.co/datasets/Davlan/sib200/resolve/38977a667f6fc264d5c26ec57a01e16db040b358/data/sna_Latn/test.tsv",
+  "sha256": "1848f6404499f3c3d0673a44f402615cc6c7940638a627e21ad36dcc82581dfc",
+  "bytes": 33895
+ },
+ "sib200/swh_Latn/test.tsv": {
+  "url": "https://huggingface.co/datasets/Davlan/sib200/resolve/38977a667f6fc264d5c26ec57a01e16db040b358/data/swh_Latn/test.tsv",
+  "sha256": "008e4ff2441c46d6fc92714658dedb2c185bafe06cb914e03342734a3a2c8288",
+  "bytes": 31492
+ },
+ "sib200/tsn_Latn/test.tsv": {
+  "url": "https://huggingface.co/datasets/Davlan/sib200/resolve/38977a667f6fc264d5c26ec57a01e16db040b358/data/tsn_Latn/test.tsv",
+  "sha256": "81418c3d0d83a5526fe7135e7d6d839d11cc4242f1a403a257044377e44d5e19",
+  "bytes": 37060
+ },
+ "sib200/twi_Latn/test.tsv": {
+  "url": "https://huggingface.co/datasets/Davlan/sib200/resolve/38977a667f6fc264d5c26ec57a01e16db040b358/data/twi_Latn/test.tsv",
+  "sha256": "355a4290aa2a1f91d9b8d398c0fca8303bb36da36f56bfb70f9d76d41b6cd1b2",
+  "bytes": 31403
+ },
+ "sib200/wol_Latn/test.tsv": {
+  "url": "https://huggingface.co/datasets/Davlan/sib200/resolve/38977a667f6fc264d5c26ec57a01e16db040b358/data/wol_Latn/test.tsv",
+  "sha256": "c953c1361a48f44870fbdef3ad8724f068f8255f04360a8de32000cc77ec0195",
+  "bytes": 30516
+ },
+ "sib200/xho_Latn/test.tsv": {
+  "url": "https://huggingface.co/datasets/Davlan/sib200/resolve/38977a667f6fc264d5c26ec57a01e16db040b358/data/xho_Latn/test.tsv",
+  "sha256": "da22e79f3aa77219a3ddfc25a78bf1cfd12b105cbf1ac96407c9b177f3173e55",
+  "bytes": 31674
+ },
+ "sib200/yor_Latn/test.tsv": {
+  "url": "https://huggingface.co/datasets/Davlan/sib200/resolve/38977a667f6fc264d5c26ec57a01e16db040b358/data/yor_Latn/test.tsv",
+  "sha256": "acccab95146351c0ffaea5d7899bb9960a77be970e0c6ff6d7d09e0df3a45a29",
+  "bytes": 37578
+ },
+ "sib200/zul_Latn/test.tsv": {
+  "url": "https://huggingface.co/datasets/Davlan/sib200/resolve/38977a667f6fc264d5c26ec57a01e16db040b358/data/zul_Latn/test.tsv",
+  "sha256": "d0f1cc1f6031ab9609a66c3d995d26f268a59211bff025e1834773868d7bf93d",
+  "bytes": 33335
+ },
+ "typology/grambank_values.csv": {
+  "url": "https://raw.githubusercontent.com/grambank/grambank/37f73da55cf8b426c82383f46a972bc59ce6cf76/cldf/values.csv",
+  "sha256": "b5ad64804fb092496c4447938a1a5143f502c95e0799833db97b064c13d22363",
+  "bytes": 51545673
+ },
+ "typology/wals_codes.csv": {
+  "url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/codes.csv",
+  "sha256": "88c402d840ddeaf08545aea8395b593e9a1c44fe18353306a01dc839ea6a49b9",
+  "bytes": 83272
+ },
+ "typology/wals_languages.csv": {
+  "url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/languages.csv",
+  "sha256": "10e0742f158dadd4ef9484797ef7606a337306ee49a110a58c8e658826d3290e",
+  "bytes": 471651
+ },
+ "typology/wals_values.csv": {
+  "url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/values.csv",
+  "sha256": "2d672f80dbe8cf1839061af0301650bde60c326bbb486835c93ab7304b5b06cd",
+  "bytes": 4641862
  }
 }

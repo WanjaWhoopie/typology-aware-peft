@@ -1,0 +1,13 @@
+# Step 3, batch 0: checks before the learning-rate grid (preregistration.md, Section 11, item 4).
+# 1. AdaLoRA at full length must reach its final budget (adalora_budget_reached in runs.jsonl).
+# 2. check_lora_a and check_lora_b are the same run (same setting and seed): scores must agree within 0.1.
+# 3. NER LoRA on Swahili: how long an NER run takes on a T4, to size the NER grid sessions.
+# 4. Pretraining exposure for the 12 languages (hau, kin, lug, swa, zul should be close to results/pppl).
+# [Estimate] under an hour on Kaggle's two T4s
+# 5 commands. Written by bellah/src/make_batches.py.
+
+python bellah/src/train.py --train_langs swa --eval_langs swa --seeds 1 --out {ROOT}/s3_checks --task pos --method adalora --tag check_adalora
+python bellah/src/train.py --train_langs swa --eval_langs swa --seeds 1 --out {ROOT}/s3_checks --task pos --method lora --tag check_lora_a
+python bellah/src/train.py --train_langs swa --eval_langs swa --seeds 1 --out {ROOT}/s3_checks --task pos --method lora --tag check_lora_b
+python bellah/src/train.py --train_langs swa --eval_langs swa --seeds 1 --out {ROOT}/s3_checks --task ner --method lora --tag check_ner_lora
+python bellah/src/exposure.py --out {ROOT}/exposure
