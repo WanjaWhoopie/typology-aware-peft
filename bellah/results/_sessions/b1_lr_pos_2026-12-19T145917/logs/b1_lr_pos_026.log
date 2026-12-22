@@ -1,0 +1,48 @@
+1 runs to do (0 already finished); arm adalora_lr3e-04
+
+[1/1] pos__adalora__adalora_lr3e-04__sna__nall__sub1__seed1
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]Loading weights:  62%|██████▏   | 241/389 [00:00<00:00, 2376.56it/s]Loading weights: 100%|██████████| 389/389 [00:00<00:00, 2368.97it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: Davlan/afro-xlmr-large-76L
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.bias              | UNEXPECTED | 
+lm_head.layer_norm.weight | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+classifier.weight         | MISSING    | 
+classifier.bias           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1045.44it/s]
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/tmp/repo/bellah/src/train.py:200: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+    epoch  1  loss 2.973  dev acc 0.386
+    epoch  2  loss 1.127  dev acc 0.708
+    epoch  3  loss 0.936  dev acc 0.780
+    epoch  4  loss 0.616  dev acc 0.821
+    epoch  5  loss 0.522  dev acc 0.852
+    epoch  6  loss 0.510  dev acc 0.874
+    epoch  7  loss 0.483  dev acc 0.885
+    epoch  8  loss 0.395  dev acc 0.892
+    epoch  9  loss 0.524  dev acc 0.892
+    epoch 10  loss 0.278  dev acc 0.893
+    epoch 11  loss 0.348  dev acc 0.897
+    epoch 12  loss 0.340  dev acc 0.899
+    epoch 13  loss 0.333  dev acc 0.899
+    epoch 14  loss 0.336  dev acc 0.901
+    epoch 15  loss 0.356  dev acc 0.901
+    epoch 16  loss 0.300  dev acc 0.900
+    epoch 17  loss 0.281  dev acc 0.902
+    epoch 18  loss 0.311  dev acc 0.901
+    epoch 19  loss 0.382  dev acc 0.902
+    epoch 20  loss 0.379  dev acc 0.901
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+    test acc on training language(s) 0.883; 294s; peak 4.7 GB; about 0 min left
+
+Done. Results in /kaggle/working/bellah_results/s3_lr_pos

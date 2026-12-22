@@ -1,0 +1,50 @@
+1 runs to do (0 already finished); arm lora_lr1e-04
+
+[1/1] pos__lora__lora_lr1e-04__sna__nall__sub1__seed1
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 255/389 [00:00<00:00, 2547.00it/s]Loading weights: 100%|██████████| 389/389 [00:00<00:00, 2579.76it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: Davlan/afro-xlmr-large-76L
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.layer_norm.weight | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.bias              | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+classifier.weight         | MISSING    | 
+classifier.bias           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+/usr/local/lib/python3.13/dist-packages/peft/import_utils.py:195: UserWarning: Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported. torchao support in PEFT is disabled; if you want to use a torchao-quantized model with PEFT, please upgrade torchao.
+  warnings.warn(
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1061.45it/s]
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/tmp/repo/bellah/src/train.py:200: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+    epoch  1  loss 2.562  dev acc 0.291
+    epoch  2  loss 1.342  dev acc 0.640
+    epoch  3  loss 0.857  dev acc 0.808
+    epoch  4  loss 0.547  dev acc 0.862
+    epoch  5  loss 0.487  dev acc 0.881
+    epoch  6  loss 0.442  dev acc 0.888
+    epoch  7  loss 0.365  dev acc 0.897
+    epoch  8  loss 0.337  dev acc 0.900
+    epoch  9  loss 0.474  dev acc 0.900
+    epoch 10  loss 0.303  dev acc 0.905
+    epoch 11  loss 0.331  dev acc 0.911
+    epoch 12  loss 0.322  dev acc 0.909
+    epoch 13  loss 0.295  dev acc 0.910
+    epoch 14  loss 0.326  dev acc 0.910
+    epoch 15  loss 0.331  dev acc 0.911
+    epoch 16  loss 0.283  dev acc 0.912
+    epoch 17  loss 0.252  dev acc 0.912
+    epoch 18  loss 0.275  dev acc 0.912
+    epoch 19  loss 0.355  dev acc 0.913
+    epoch 20  loss 0.334  dev acc 0.913
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+    test acc on training language(s) 0.894; 212s; peak 4.6 GB; about 0 min left
+
+Done. Results in /kaggle/working/bellah_results/s3_lr_pos

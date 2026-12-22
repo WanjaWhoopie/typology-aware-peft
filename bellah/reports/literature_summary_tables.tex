@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+
+% ---- Preamble: copy these lines into your own preamble if you paste the tables into an existing document ----
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xltabular}   % tabularx columns + page breaks
+\usepackage{ragged2e}
+\usepackage{pdflscape}   % landscape pages for the wide tables
+\usepackage{amsmath}
+\usepackage{float}       % [H] keeps Table 2 right after Table 1
+
+\newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+% Bullet point inside a table cell, with a hanging indent
+\newcommand{\bul}{\par\noindent\hangindent=0.9em\hangafter=1\makebox[0.9em][l]{\textbullet}}
+% -------------------------------------------------------------------------------------------------------------
+
+\begin{document}
+
+\begin{landscape}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\LTcapwidth}{\linewidth}
+
+\begin{xltabular}{\linewidth}{P{2.9cm} P{3.6cm} L P{6.2cm}}
+\caption{Summary of related work. Numbers are as reported in each paper.}\label{tab:related-work}\\
+\toprule
+\textbf{Strand} & \textbf{Key studies} & \textbf{Main findings} & \textbf{Implications for this study}\\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\emph{Table~\ref{tab:related-work} continued}}\\
+\toprule
+\textbf{Strand} & \textbf{Key studies} & \textbf{Main findings} & \textbf{Implications for this study}\\
+\midrule
+\endhead
+\multicolumn{4}{r}{\emph{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+\textbf{1. Morphology and subword tokenization} &
+Gerz et al.\ 2018; Arnett \& Bergen 2025; Poelman et al.\ 2025; Rust et al.\ 2021; KinyaBERT (Nzeyimana \& Niyongabo Rubungo 2022); Meyer \& Buys 2022; MasakhaNER~2.0 (Adelani et al.\ 2022) &
+\bul Morphological complexity is \textbf{not an established cause} of performance gaps: Arnett \& Bergen attribute the gap to data size ($p=0.077$); Poelman et al.\ show these conclusions are confounded.
+\bul NER and POS are the tasks \textbf{least sensitive} to tokenization ($\rho=0.28$ and $0.09$).
+\bul KinyaBERT: feeding morpheme sequences to a standard model \textbf{lowered} NER F1 (72.8 vs.\ 74.8); only the purpose-built two-tier model gained (77.2).
+\bul A Unigram tokenizer recovers only 44.5\% of isiZulu morpheme boundaries. &
+\bul Our earlier drop from morpheme-segmented input is what this literature predicts.
+\bul MasakhaNER~2.0 \emph{suggests} that names capitalized after a noun-class prefix (\emph{uSipho}) limit transfer, but never tests it; this study could be the first to do so.\\
+\midrule
+
+\textbf{2. Closest precedent} &
+Nakashole 2025 (ACL, Outstanding Paper) &
+\bul A Morphological Index built from Bantu noun-class prefix lengths routes inputs in a mixture-of-experts model.
+\bul Noun-class recognition accuracy of 92.0\%, vs.\ 79.8\% for token-overlap routing and 89.9\% for a single model. &
+\bul Full fine-tuning of mT5-XL on a word-level task; no LoRA, NER or POS.
+\bul Shows that a graded measure of Bantu morphology can guide adaptation.\\
+\midrule
+
+\textbf{3. Typological databases} &
+WALS; Grambank (Skirg{\aa}rd et al.\ 2023); URIEL (Littell et al.\ 2017); URIEL+ (Khan et al.\ 2025); Toossi et al.\ 2024; \"{O}stling \& Kurfal{\i} 2023 &
+\bul WALS is about 85\% empty; URIEL+ about 87\%.
+\bul URIEL has no typological data for 31\% of its languages.
+\bul Grambank has \textbf{no entry} for Kinyarwanda, Chichewa or Yoruba.
+\bul The eight Bantu study languages receive \textbf{near-identical} values.
+\bul Missing values are imputed from related languages, so family information leaks into ``typology''. &
+\bul Database typology largely re-encodes the Bantu vs.\ non-Bantu (family) split.
+\bul The within-Bantu test requires typology measured from text (RQ4).\\
+\midrule
+
+\textbf{4. Typology-conditioned PEFT} &
+UDapter (\"{U}st\"{u}n et al.\ 2020, 2022); MAD-G (Ansell et al.\ 2021); Hyper-X (\"{U}st\"{u}n et al.\ 2022); LinguAlchemy (Adilazuarda et al.\ 2024); ZGUL (Rathore et al.\ 2023); Ponti et al.\ 2019; Ammar et al.\ 2016; FedLing (Luo et al.\ 2026) &
+\bul Gains are ``consistent but modest'', mostly for languages \textbf{without training data}.
+\bul On seen languages, typology $\approx$ learned language embeddings (87.3 vs.\ 87.1 LAS).
+\bul On unseen languages, typology-based adaptation lowered NER F1 (65.6 vs.\ 67.4).
+\bul MAD-G: an English adapter matched the ``correct'' one on unseen languages.
+\bul ZGUL lost on Kinyarwanda and Luganda.
+\bul Among typology-plus-LoRA studies, only FedLing (2026) includes random and family controls. &
+\bul No study uses typology to \emph{choose} the PEFT configuration; prior work generates weights from it.
+\bul A shuffled-typology control is almost absent from the literature; this study would be among the first to run one.\\
+\midrule
+
+\textbf{5. Transfer-language selection} &
+LangRank (Lin et al.\ 2019); de Vries et al.\ 2022; MasakhaNER~2.0; Beukman \& Fokam 2023; MasakhaPOS (Dione et al.\ 2023); Idris et al.\ 2026 &
+\bul Strongest predictor: whether the \textbf{target language was in pretraining} (+19.2 POS accuracy points).
+\bul Same family +6.8; same word order only +1.3.
+\bul African NER: the best source language beats English by 14 F1 points (71.3 vs.\ 56.9).
+\bul Geography, entity overlap and data overlap ($R=0.73$) predict transfer best.
+\bul isiXhosa$\rightarrow$isiZulu reaches 82.1 F1. &
+\bul Prior evidence \textbf{goes against} typology beating family for NER.
+\bul Better framing: does typology add predictive power \emph{beyond} family, geography and pretraining coverage?\\
+\midrule
+
+\textbf{6. LoRA placement and rank} &
+FedP2EFT (Lee et al.\ 2025); LSLo (Cao et al.\ 2024); AdaLoRA (Zhang et al.\ 2023); He et al.\ 2022; Biderman et al.\ 2024; ``Which LoRA?'' (2026) &
+\bul Rank barely matters.
+\bul LoRA on \textbf{feed-forward} matrices beats query/value at equal parameter budget.
+\bul The layer-wise capacity pattern is \textbf{largely the same across languages}; only the total varies (FedP2EFT).
+\bul Required capacity tracks resource level (LSLo).
+\bul No study shows layer importance differing by morphological type. &
+\bul High risk of a null result for RQ2.
+\bul Our query/value-only placement is the weakest in this literature; feed-forward placement should be included in the comparison.\\
+\midrule
+
+\textbf{7. PEFT vs.\ full fine-tuning, and reliability} &
+LoRA (Hu et al.\ 2022); Chen et al.\ 2022; UniPELT (Mao et al.\ 2022); He et al.\ 2021; Oji \& Kunz 2025; MAD-X (Pfeiffer et al.\ 2020); Masakhane benchmarks &
+\bul LoRA matches full fine-tuning on English tasks with full data.
+\bul With little data the outcome \textbf{depends on protocol}: LoRA ahead with tuned learning rates (70.6 vs.\ 62.7), well behind with fixed ones (49.3 vs.\ 60.0).
+\bul Germanic NER: LoRA 0.7--2.7 F1 behind, after only 5 epochs.
+\bul Masakhane benchmarks report full fine-tuning only.
+\bul Careful studies use 10--25 seeds. &
+\bul First LoRA and AdaLoRA results on MasakhaNER~2.0 and MasakhaPOS.
+\bul Our 3--6-point rerun variation exceeds most reported effect sizes ($\approx$1 point).\\
+\end{xltabular}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\caption{What this study adds, and its main risks, by research question.}\label{tab:gap}
+\begin{tabularx}{\linewidth}{P{4.2cm} L L P{5.2cm}}
+\toprule
+\textbf{Research question} & \textbf{Already known} & \textbf{Not yet tested (our contribution)} & \textbf{Main risk}\\
+\midrule
+\textbf{RQ1:} Where does standard LoRA fall short? &
+LoRA $\approx$ full fine-tuning on English; low-data outcomes depend on protocol &
+LoRA and AdaLoRA vs.\ full fine-tuning on African NER and POS, with full data, little data and transfer &
+Too few optimiser steps at 100 training sentences\\
+\midrule
+\textbf{RQ2:} Do languages need different configurations, and does typology predict them? &
+Layer pattern largely language-agnostic; capacity tracks data size; family and geography beat typology for NER &
+A per-language LoRA configuration chosen by typology for NER and POS &
+Likely null result; typology and family are confounded\\
+\midrule
+\textbf{RQ3:} Does a typology-chosen configuration win? &
+Typology helps languages without training data, modestly &
+A shuffled-typology control; typology \emph{choosing} the configuration rather than generating weights &
+Effects of about 1 point hidden by 3--6-point noise\\
+\midrule
+\textbf{RQ4:} Can typology be measured from raw text? &
+Prefixing vs.\ suffixing measurable at 85.6\% (family-balanced), weakest for prefixing languages &
+Text-based measures validated on Bantu languages &
+Few database values to validate against\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{landscape}
+
+\end{document}

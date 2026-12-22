@@ -104,3 +104,134 @@ Checked on CPU with the tiny random model (scores meaningless):
 - `exposure.py` ran on zul, twi and wol. It uses the same settings as the first round's script, so hau, kin, lug,
   swa and zul should come out close to `results/pppl/summary.md`. That has not been checked: the real model is not
   on this machine.
+
+## Batch b0 on Kaggle (19 Dec 2026, version 1, commit 38fc70d, 2 x Tesla T4, fp16; torch 2.11.0+cu130, transformers 5.27.1, peft 0.22.0)
+
+Read from the version's log [Observed]; the results zip is not downloaded or merged yet. All 5 commands finished in
+0.49 h (1,945 s of GPU quota: Kaggle counts session time, not time per GPU).
+
+| Check | Result |
+|---|---|
+| AdaLoRA, POS swa, full length | Budget reached (786,432 effective parameters, equal to LoRA r=8 on q and v); test 92.01; best epoch 20 of 20 (still improving at the end) |
+| Same LoRA run twice (POS swa, seed 1, both on GPU 1) | Identical: dev 93.56 and test 92.73 both times (smoke test 92.7; first round 92.8) |
+| NER LoRA swa (6,593 training sentences) | 24.4 min on a T4 (estimate 21); test F1 91.89; best epoch 14; 5.2 GB |
+| POS run times | LoRA 2.7 min, AdaLoRA 4.4 min (estimates 3.2 and 3.4); 4.6 GB |
+| Exposure, 12 languages | 11.2 min. hau 10.16, lug 40.04 match the first round; kin 8.21 vs 8.19, swa 12.13 vs 12.08, zul 11.07 vs 11.04. Pieces per word are slightly higher for kin and zul (2.571 vs 2.56, 3.027 vs 3.02), probably a tokenizer version difference; not checked per sentence |
+
+Exposure (pseudo-perplexity, whole-word; lower = better predicted): tsn 7.06, kin 8.21, hau 10.16, zul 11.07,
+sna 11.24, twi 11.89, yor 12.04, swa 12.13, nya 12.73, xho 18.78, lug 40.04, wol 51.11.
+
+
+## Batch b1 on Kaggle: POS learning-rate grid (19 Dec 2026, version 2, commit 38fc70d, 2 x Tesla T4, fp16)
+
+Merged into `results/s3_lr_pos/` (runs, results, adapters, predictions); the logs are in
+`results/_sessions/b1_lr_pos_2026-12-19T145917/` [Observed].
+- **Run:** 107 of 108 commands finished in 4.97 h; the session took 18,068 s (estimate 3.6 h).
+- **Checks on the merged files:**
+  - Every run is at commit 38fc70d with no local changes, uses the pinned model revision, is deterministic and fp16, and none collapsed.
+  - Every run has 12 test sets and 12 prediction files.
+  - All 72 LoRA and AdaLoRA adapters are present.
+  - Every AdaLoRA run reached its budget.
+- **Failed:** command 2, full fine-tuning at 2e-5 on zul. It died 20 s after starting, during `model.train()`.
+  - transformers 5.27 loads Hub `kernels` at that point, and they check signatures through sigstore.
+  - The two jobs that started together on the fresh VM both tried to create sigstore's cache, and one got `FileExistsError`.
+  - The settings had nothing to do with it, and a rerun is enough. The first two jobs of any new batch can hit the same race.
+- **Run times:** mean minutes per run: full 5.9, LoRA 3.1, AdaLoRA 4.9.
+
+Mean dev score of the training language over the 12 languages [Observed]. Following Section 11 of the
+pre-registration, this mean alone picks the rate; test scores are not used.
+
+| Method | Grid (mean dev) | Chosen |
+|---|---|---|
+| LoRA | 1e-4: 0.91096 · 3e-4: 0.91904 · 1e-3: **0.92122** | 1e-3 (0.22 points above 3e-4) |
+| AdaLoRA | 1e-4: 0.85036 · 3e-4: 0.90278 · 1e-3: **0.91957** | 1e-3 (1.68 points above 3e-4) |
+| Full | 1e-5: 0.91935 · 2e-5: **0.92032** · 5e-5: 0.91994 | 2e-5 (0.04 points above 5e-5). The zul run at 2e-5 failed in b1 and was rerun in b2a (below) |
+
+- **Top of the grid:** LoRA and AdaLoRA both chose the highest rate tried. AdaLoRA at 1e-3 still had its best epoch at 18 or later in 4 of the 12 languages.
+  - A higher rate was not tried.
+  - Adding one now would be a change made after seeing dev results, and would need a dated entry in the pre-registration.
+- **Not pinned:** the Hub kernel code that transformers downloads at `model.train()`. Which layers it replaces has not been checked yet.
+
+## Batch b2a on Kaggle: NER learning-rate grid, part 1 (19–20 Dec 2026, version 3, commit 38fc70d, 2 x Tesla T4, fp16)
+
+Merged on 20 Dec 2026: the NER runs into `results/s3_lr_ner/`, the zul POS rerun into `results/s3_lr_pos/`. The batch logs are in
+`results/_sessions/b2a_lr_ner_2026-12-19T203023/` [Observed]. The zul rerun ran on its own before the batch, so its
+log is only in the Kaggle log of version 3.
+- **Changed in the Kaggle copy only:**
+  - The batch is set to `b2a_lr_ner.txt` (zul, xho, sna and nya).
+  - The time limit for starting new commands is 9.5 h, down from 10.5, so that a run started late finishes before Kaggle's 12 h stop.
+  - The zul POS run at 2e-5 is rerun first, alone on GPU 0. Running alone also builds sigstore's cache before two jobs start together.
+  - `bellah/notebooks/kaggle_batch.ipynb` is unchanged.
+- **Run:** the session took 36,520 s (10.1 h).
+  - The zul rerun took 7.9 min.
+  - Then 30 of 36 NER commands finished in 9.95 h, and none failed.
+  - Commands 31–36 did not start because the 9.5 h limit had passed: nya with LoRA and AdaLoRA, at all three rates.
+- **Checks on the merged files:**
+  - All 31 new runs are identical to the Kaggle copy.
+  - All are at commit 38fc70d with no local changes, use the pinned model revision, are deterministic and fp16, and none collapsed.
+  - Every run has 12 test sets and 12 prediction files.
+  - All 18 LoRA and AdaLoRA adapters are present.
+  - All 9 AdaLoRA runs reached their budget.
+  - The POS grid is now complete: 108 runs.
+- **Training minutes per NER run** (mean, range): full 51.6 (30.5–69.9), LoRA 20.5 (12.4–28.5), AdaLoRA 34.3 (25.0–39.6). That is longer than estimated, which is why 6 commands did not start.
+- **POS rate for full fine-tuning:**
+  - The zul rerun scored 0.90558 on dev (best epoch 16) and 0.8946 on test.
+  - The 12-language mean dev at 2e-5 is therefore 0.92032, so 2e-5 is chosen. The table under b1 is updated.
+  - The POS rates are now: full fine-tuning 2e-5, LoRA 1e-3, AdaLoRA 1e-3.
+  - The 2e-5 margin is 0.04 points. It is smaller than the usual difference between seeds, but the rule picks it, and it is also the default.
+- **NER rates:** none chosen yet. The rule averages dev over all 12 languages.
+  - Still to run: the 6 nya commands above, b2b (tsn, kin, lug, swa; 36 commands) and b2c (yor, hau, wol, twi; 36 commands). That is 78 runs.
+  - So far AdaLoRA has its best epoch at 18 or later in 6 of its 9 NER runs, and LoRA in 3 of 9.
+- **GPU quota:** 15.7 of 30 h used in the week that resets on 26 Dec 2026, leaving room for about one more part.
+
+## Batch b2b on Kaggle: NER learning-rate grid, part 2 (20 Dec 2026, version 4, commit 38fc70d, 2 x Tesla T4, fp16)
+
+Merged on 20 Dec 2026 into `results/s3_lr_ner/`. The logs are in
+`results/_sessions/b2b_lr_ner_2026-12-20T090401/` [Observed].
+- **Changed in the Kaggle copy only:**
+  - The batch is set to `b2b_lr_ner.txt` (tsn, kin, lug and swa).
+  - The zul rerun line is removed.
+  - The 9.5 h limit for starting new commands is unchanged.
+- **Run:** the session took 37,314 s (10.4 h).
+  - 30 of 36 commands finished in 10.33 h, and none failed. The sigstore startup race did not occur.
+  - Commands 31–36 did not start because the 9.5 h limit had passed: swa with LoRA and AdaLoRA, at all three rates.
+- **Checks on the merged files:**
+  - All 30 new runs are identical to the Kaggle copy.
+  - All are at commit 38fc70d with no local changes, use the pinned model revision, are deterministic and fp16, and none collapsed.
+  - Every run has 12 test sets and 12 prediction files.
+  - All 18 LoRA and AdaLoRA adapters are present.
+  - All 9 AdaLoRA runs reached their budget.
+- **Training minutes per NER run** (mean, range): full 52.6 (28.7–84.9), LoRA 22.0 (7.6–37.1), AdaLoRA 34.0 (17.5–52.0). kin is the slowest: full fine-tuning took 76–85 min.
+- **NER grid so far:** 60 of 108 runs.
+  - Complete: zul, xho, sna, tsn, kin and lug.
+  - nya and swa have full fine-tuning only.
+  - yor, hau, wol and twi (b2c) have not started.
+  - Still to run: 48 runs, b2c's 36 plus 12 LoRA and AdaLoRA runs for nya and swa. No NER rates are chosen until all 12 languages are in.
+  - AdaLoRA has its best epoch at 18 or later in 5 of the 9 b2b runs.
+- **GPU quota:** 93,847 s (26.1 h) of 30 h used in the week that resets on 26 Dec 2026 at 02:00 CAT.
+
+## Batch b2d on Kaggle: NER learning-rate grid, nya and swa leftovers (22 Dec 2026, version 5, commit 38fc70d, 2 x Tesla T4, fp16)
+
+Merged on 22 Dec 2026 into `results/s3_lr_ner/`. The logs are in
+`results/_sessions/b2d_lr_ner_2026-12-21T221756/` (the folder name is in UTC) [Observed].
+- **Purpose:** the 12 LoRA and AdaLoRA runs for nya and swa that b2a and b2b did not start, run on the quota left before the 26 Dec reset.
+- **Changed in the Kaggle copy only:**
+  - The run cell builds the batch from the nya lines of `b2a_lr_ner.txt` and the swa lines of `b2b_lr_ner.txt`, with AdaLoRA first. There is no `b2d` file in `batches/`.
+  - The limit for starting new commands is 3.0 h, to stay inside the 3.9 h of quota left.
+- **Run:** the session took 11,812 s (3.3 h).
+  - 10 of 12 commands finished in 3.24 h, and none failed.
+  - Commands 11 and 12 did not start because the 3.0 h limit had passed: swa with LoRA at 3e-4 and 1e-3.
+- **Checks on the merged files:**
+  - All 10 new runs are identical to the Kaggle copy, and the 60 earlier runs are unchanged.
+  - Dev and test scores match the Kaggle log for all 10.
+  - All are at commit 38fc70d with no local changes, use the pinned model revision, the same package versions and the same data as the earlier runs, are deterministic and fp16, and none collapsed.
+  - Every run has 12 test sets, 12 prediction files and its adapter.
+  - All 6 AdaLoRA runs reached their budget.
+- **Training minutes per NER run** (mean, range): LoRA 29.3 (22.0–34.8), AdaLoRA 40.2 (36.3–43.2).
+- **NER grid so far:** 70 of 108 runs.
+  - Complete: zul, xho, sna, nya, tsn, kin and lug. swa lacks LoRA at 3e-4 and 1e-3.
+  - yor, hau, wol and twi (b2c) have not started.
+  - Still to run: 38 runs, b2c's 36 plus the 2 swa runs. No NER rates are chosen until all 12 languages are in.
+- **Top of the grid, again:** AdaLoRA has its highest dev score at 1e-3, the highest rate tried, in all 8 languages so far.
+- **Late best epochs (of 20):** 18 or later in 2 of the 6 AdaLoRA runs and 3 of the 4 LoRA runs. nya with LoRA at 1e-3 has its best epoch at 20, the last one.
+- **GPU quota:** 105,659 s (29.3 h) of 30 h used in the week that resets on 26 Dec 2026 at 02:00 CAT.
