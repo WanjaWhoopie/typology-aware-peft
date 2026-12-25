@@ -18,11 +18,12 @@ left as they are and used by path, not copied.
 | `src/exposure.py` | Pretraining exposure: masked-LM pseudo-perplexity on the 204 parallel SIB-200 sentences, for any sample language (reuses `src/pseudo_perplexity.py`) |
 | `src/make_batches.py` | Writes the Step 3 batch files in `batches/` from the pre-registration |
 | `src/run_batch.py` | Runs a batch file on the GPUs of one machine (one job per GPU); lists unfinished commands; merges downloaded sessions |
-| `batches/` | Step 3 batch files: `b0_checks`, `b1_lr_pos`, `b2a/b2b/b2c_lr_ner` |
+| `batches/` | Step 3 batch files: `b0_checks`, `b1_lr_pos`, `b2a/b2b/b2c_lr_ner`, `b2e_lr_ner` (the 2 swa runs b2d did not start) |
 | `data_manifest.json` | SHA-256 of every data file (120 dataset files, 4 typology database files, 12 SIB-200 test files) |
 | `requirements.txt` | Pinned transformers, peft, accelerate (torch is the platform's own, and is logged) |
 | `notebooks/kaggle_smoke.ipynb` | Step 2 smoke test on a Kaggle GPU |
 | `notebooks/kaggle_batch.ipynb` | Step 3 on Kaggle: runs one batch file on both T4s and zips the results |
+| `notebooks/colab_batch.ipynb` | Step 3 on Colab: runs one batch file on one GPU, keeps results on Google Drive so a second Run all skips finished runs, and zips them |
 
 ## Reused from the first round, by import or by path
 
@@ -235,3 +236,74 @@ Merged on 22 Dec 2026 into `results/s3_lr_ner/`. The logs are in
 - **Top of the grid, again:** AdaLoRA has its highest dev score at 1e-3, the highest rate tried, in all 8 languages so far.
 - **Late best epochs (of 20):** 18 or later in 2 of the 6 AdaLoRA runs and 3 of the 4 LoRA runs. nya with LoRA at 1e-3 has its best epoch at 20, the last one.
 - **GPU quota:** 105,659 s (29.3 h) of 30 h used in the week that resets on 26 Dec 2026 at 02:00 CAT.
+
+## Batch b2c on Colab: NER learning-rate grid, part 3 (22–23 Dec 2026, commit c4cf9f3, 1 x NVIDIA L4, fp16)
+
+Merged on 24 Dec 2026 into `results/s3_lr_ner/`. The logs are in
+`results/_sessions/b2c_lr_ner_2026-12-22T131707/` (the folder name is in UTC) [Observed].
+- **Why Colab:** the Kaggle quota was used up until the 26 Dec reset.
+- **Notebook:** `notebooks/colab_batch.ipynb`, with `BATCH` set to `b2c_lr_ner.txt` (yor, hau, wol and twi).
+  - One job at a time on the one GPU. Results went to Google Drive.
+  - The limit for starting new commands is 23 h.
+- **Run:** 36 of 36 commands finished in 15.93 h, and none failed.
+  - The browser lost its connection to the runtime at 18:53 EAT (UTC+3) on 22 Dec, during run 8. The runtime kept training, and nothing was rerun.
+- **Environment:** different from b0–b2d.
+  - NVIDIA L4 instead of Tesla T4, torch 2.14.1+cu130 instead of 2.11.0, and Python 3.13.18 instead of 3.13.16.
+  - transformers 5.27.1, peft 0.22.0, fp16, the pinned model revision and the data are the same.
+  - So the scores are comparable with the earlier parts, but not bit-for-bit reproducible on a T4.
+- **Checks on the merged files:**
+  - All 36 new runs and their 432 result rows are identical to the downloaded copy, and none were already present.
+  - All are at commit c4cf9f3 with no local changes, use the pinned model revision and the same data as the earlier runs, are deterministic and fp16, and none collapsed.
+  - Every run has 12 test sets and 12 prediction files.
+  - All 24 LoRA and AdaLoRA adapters are present.
+  - All 12 AdaLoRA runs reached their budget.
+- **Training minutes per NER run on the L4** (mean, range): full 39.3 (23.9–60.3), LoRA 13.5 (3.4–21.0), AdaLoRA 21.9 (13.0–30.4).
+- **twi with LoRA at 1e-3 diverged** (command 33, 3.4 min):
+  - Dev F1 was 0.671 after epoch 1 and 0.646 after epoch 2.
+  - At epoch 3 the loss jumped from 0.05 to 0.55 and dev F1 fell to 0.005. It stayed at 0 until early stopping after epoch 6.
+  - Its result is epoch 1. The `collapsed` flag is False, because it only fires when the best dev score is below 0.2.
+  - It does not decide anything: twi's best LoRA rate is 3e-4.
+- **Late best epochs (of 20):** 18 or later in 5 of 12 full, 7 of 12 LoRA and 5 of 12 AdaLoRA runs. Best epoch 20, the last one, in yor LoRA 3e-4, hau LoRA 1e-3, hau AdaLoRA 1e-3, wol LoRA 3e-4 and twi full 5e-5.
+- **NER grid after b2c:** 106 of 108 runs. Only swa with LoRA at 3e-4 and 1e-3 was missing (b2e).
+
+## Batch b2e on Kaggle: NER learning-rate grid, swa leftovers (25 Dec 2026, version 1 on a second account, commit c4cf9f3, 2 x Tesla T4, fp16)
+
+Merged on 25 Dec 2026 into `results/s3_lr_ner/`. The logs are in
+`results/_sessions/b2e_lr_ner_2026-12-25T101009/` (the folder name is in UTC) [Observed].
+- **Purpose:** the 2 swa LoRA runs (3e-4 and 1e-3) that b2d did not start. They are lines of `b2b_lr_ner.txt`, copied unchanged into `batches/b2e_lr_ner.txt`.
+- **Changed in the Kaggle copy only:**
+  - `BATCH` is set to `b2e_lr_ner.txt`. The 10.5 h limit is unchanged.
+  - `b2e_lr_ner.txt` was not on GitHub when the run started; it was pushed later, in 5abcbaa.
+  - So the first cell holds the two commands, and the run cell writes the file if the clone does not have it. The commands are identical to the file's.
+- **Run:** the session took 1,776 s (0.49 h).
+  - 2 of 2 commands finished in 0.45 h, one per GPU, and none failed.
+  - Torch 2.11.0+cu130 and Python 3.13.16, the same as b0–b2d.
+- **Checks on the merged files:**
+  - Both runs and their 24 result rows are identical to the downloaded copy.
+  - Both are at commit c4cf9f3 with no local changes, use the pinned model revision and the same data, are deterministic and fp16, and neither collapsed.
+  - Each has 12 test sets, 12 prediction files and its adapter.
+- **Training minutes:** LoRA 3e-4 22.3, LoRA 1e-3 27.1 (wall-clock, from the log).
+- **Scores:** dev 0.9403 at 3e-4 (best epoch 11 of 16), dev 0.9381 at 1e-3 (best epoch 14 of 19). Neither diverged.
+- **NER grid:** complete, 108 of 108 runs.
+
+## NER learning rates (chosen 25 Dec 2026, after b2e)
+
+Mean dev score of the training language over the 12 languages [Observed]. Following Section 11 of the
+pre-registration, this mean alone picks the rate; ties go to the default, and test scores are not used.
+
+| Method | Grid (mean dev) | Chosen |
+|---|---|---|
+| Full | 1e-5: 0.89458 · 2e-5: **0.89544** · 5e-5: 0.89116 | 2e-5, the default (0.09 points above 1e-5) |
+| LoRA | 1e-4: 0.86466 · 3e-4: **0.87470** · 1e-3: 0.86829 | 3e-4, the default (0.64 points above 1e-3) |
+| AdaLoRA | 1e-4: 0.80916 · 3e-4: 0.84724 · 1e-3: **0.86092** | 1e-3 (1.37 points above 3e-4) |
+
+- **Per language** (the rate with the best dev score):
+  - Full: 2e-5 in 7 languages, 1e-5 in 3 (sna, yor, hau), 5e-5 in 2 (xho, twi).
+  - LoRA: 1e-3 in 6, 3e-4 in 5, 1e-4 in 1 (tsn).
+  - AdaLoRA: 1e-3 in 11, 3e-4 in 1 (wol).
+- **Top of the grid:** AdaLoRA chose the highest rate tried, as it did for POS.
+  - A higher rate was not tried. Adding one now would be a change made after seeing dev results, and would need a dated entry in the pre-registration.
+- **Rates for Step 3 onwards:**
+  - POS: full 2e-5, LoRA 1e-3, AdaLoRA 1e-3.
+  - NER: full 2e-5, LoRA 3e-4, AdaLoRA 1e-3.
+  - The grid runs at these rates count as seed 1 of the all-data baselines (Section 11, item 3).
