@@ -1,0 +1,7 @@
+# Step 3, batch 2e: the last two NER learning-rate grid runs, Swahili LoRA at 3e-04 and 1e-03 (preregistration.md, Sections 3 and 11).
+# They are lines of b2b_lr_ner.txt that b2d did not start (past its 3-hour limit; results/_sessions/b2d_lr_ner_2026-12-21T221756).
+# [Estimate] about 1 T4-hour, so about 0.5 hours on Kaggle's two T4s
+# 2 commands. Copied from b2b_lr_ner.txt.
+
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag lora_lr3e-04 --train_langs swa --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_lr_ner
+python bellah/src/train.py --task ner --method lora --lr 1e-03 --tag lora_lr1e-03 --train_langs swa --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_lr_ner
