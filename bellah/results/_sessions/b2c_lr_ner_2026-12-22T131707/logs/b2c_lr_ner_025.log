@@ -1,0 +1,51 @@
+1 runs to do (0 already finished); arm adalora_lr1e-04
+
+[1/1] ner__adalora__adalora_lr1e-04__wol__nall__sub1__seed1
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]Loading weights: 100%|██████████| 389/389 [00:00<00:00, 6003.17it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: Davlan/afro-xlmr-large-76L
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.bias              | UNEXPECTED | 
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.layer_norm.weight | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+classifier.weight         | MISSING    | 
+classifier.bias           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1370.46it/s]
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:910.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/content/repo/bellah/src/train.py:200: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:1072: UserWarning: Flash Attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:156.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+    epoch  1  loss 0.366  dev f1 0.003
+    epoch  2  loss 0.022  dev f1 0.331
+    epoch  3  loss 0.234  dev f1 0.538
+    epoch  4  loss 0.108  dev f1 0.639
+    epoch  5  loss 0.239  dev f1 0.672
+    epoch  6  loss 0.079  dev f1 0.692
+    epoch  7  loss 0.217  dev f1 0.721
+    epoch  8  loss 0.499  dev f1 0.724
+    epoch  9  loss 0.339  dev f1 0.728
+    epoch 10  loss 0.047  dev f1 0.737
+    epoch 11  loss 0.013  dev f1 0.747
+    epoch 12  loss 0.016  dev f1 0.746
+    epoch 13  loss 0.003  dev f1 0.754
+    epoch 14  loss 0.104  dev f1 0.760
+    epoch 15  loss 0.056  dev f1 0.765
+    epoch 16  loss 0.394  dev f1 0.760
+    epoch 17  loss 0.008  dev f1 0.763
+    epoch 18  loss 0.002  dev f1 0.759
+    epoch 19  loss 0.090  dev f1 0.763
+    epoch 20  loss 0.155  dev f1 0.764
+    early stop: no dev improvement for 5 epochs
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+    test f1 on training language(s) 0.715; 1206s; peak 5.0 GB; about 0 min left
+
+Done. Results in /content/drive/MyDrive/typology-aware-peft/bellah_results/s3_lr_ner
