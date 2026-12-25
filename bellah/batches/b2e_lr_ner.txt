@@ -1,0 +1,23 @@
+# Step 3, batch 2e (24 Dec 2026): run on Kaggle's GPU T4 x2, not on Colab or another GPU.
+# 1-2.  The last two runs of the NER learning-rate grid: swa with LoRA at 3e-4 and 1e-3.
+# 3-14. yor, hau, wol and twi at the chosen rates (full 2e-5, LoRA 3e-4, AdaLoRA 1e-3), repeated on T4s with
+#       the setting and seed of b2c. b2c ran on an NVIDIA L4 and the 8 Bantu languages on T4s, so a difference
+#       between Bantu and non-Bantu languages could come from the machine. These go to their own folder,
+#       s3_seed1_t4, because their run names are the same as in s3_lr_ner.
+# [Estimate] about 9 T4-hours, so about 4.6 hours on Kaggle's two T4s
+# 14 commands. Written by bellah/src/make_batches.py.
+
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag lora_lr3e-04 --train_langs swa --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_lr_ner
+python bellah/src/train.py --task ner --method lora --lr 1e-03 --tag lora_lr1e-03 --train_langs swa --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_lr_ner
+python bellah/src/train.py --task ner --method full --lr 2e-05 --tag full_lr2e-05 --train_langs yor --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_seed1_t4
+python bellah/src/train.py --task ner --method full --lr 2e-05 --tag full_lr2e-05 --train_langs hau --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_seed1_t4
+python bellah/src/train.py --task ner --method full --lr 2e-05 --tag full_lr2e-05 --train_langs wol --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_seed1_t4
+python bellah/src/train.py --task ner --method full --lr 2e-05 --tag full_lr2e-05 --train_langs twi --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_seed1_t4
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag lora_lr3e-04 --train_langs yor --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_seed1_t4
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag lora_lr3e-04 --train_langs hau --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_seed1_t4
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag lora_lr3e-04 --train_langs wol --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_seed1_t4
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag lora_lr3e-04 --train_langs twi --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_seed1_t4
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs yor --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_seed1_t4
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs hau --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_seed1_t4
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs wol --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_seed1_t4
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs twi --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 1 --out {ROOT}/s3_seed1_t4

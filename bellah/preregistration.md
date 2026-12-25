@@ -251,3 +251,12 @@ Once agreed, this file is committed and every later change is dated here.
    - AdaLoRA at full length on a GPU must reach its final budget (`adalora_budget_reached`).
    - Two identical runs (same setting, same seed) must agree to within 0.1 points (Section 5).
 
+**24 December 2026, after the b2c results were seen and before any run of batch b2e:**
+
+5. **Seed 1 of the NER all-data baselines for yor, hau, wol and twi** (changes item 3 for these four languages only):
+   - **What happened:** their grid runs (batch b2c) ran on an NVIDIA L4 with torch 2.14.1. The grid runs of the 8 Bantu languages ran on Tesla T4s with torch 2.11.0. In seed 1, the machine is therefore mixed with Bantu against non-Bantu.
+   - **Change:** the 12 runs at the chosen rates (4 languages, 3 methods) are repeated on T4s with the same setting and seed (batch b2e). The repeats count as seed 1 of the baselines, in-language and zero-shot, whatever they score.
+   - **Not changed:** all 36 b2c runs stay in the learning-rate grid, and the rule for choosing a rate is the same. The repeats are not used to choose a rate.
+   - **If the last two grid runs (swa, LoRA) move the LoRA rate away from 3e-4,** the four LoRA repeats are run again on T4s at the new rate, and those count as seed 1.
+   - **Status:** the b2c dev and test scores had been seen when this was written, so the change is reported as made after a result was seen. The reason is the machine, not the scores. As a check, the results are also reported with the b2c runs as seed 1, together with the 12 differences between the two machines.
+   - The supervisor has not yet been asked about this change.

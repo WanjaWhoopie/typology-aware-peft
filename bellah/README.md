@@ -235,3 +235,65 @@ Merged on 22 Dec 2026 into `results/s3_lr_ner/`. The logs are in
 - **Top of the grid, again:** AdaLoRA has its highest dev score at 1e-3, the highest rate tried, in all 8 languages so far.
 - **Late best epochs (of 20):** 18 or later in 2 of the 6 AdaLoRA runs and 3 of the 4 LoRA runs. nya with LoRA at 1e-3 has its best epoch at 20, the last one.
 - **GPU quota:** 105,659 s (29.3 h) of 30 h used in the week that resets on 26 Dec 2026 at 02:00 CAT.
+
+## Batch b2c on Google Colab: NER learning-rate grid, yor hau wol twi (22–23 Dec 2026, run by Whoopie, commit c4cf9f3, 1 x NVIDIA L4, fp16)
+
+Merged on 24 Dec 2026 into `results/s3_lr_ner/`. The logs are in
+`results/_sessions/b2c_lr_ner_2026-12-22T131707/` [Observed].
+- **Run:** all 36 commands finished and none failed: 15.9 GPU-hours on one GPU.
+- **Different machine from the other eight languages:**
+  - NVIDIA L4 instead of Tesla T4, torch 2.14.1 instead of 2.11.0, Python 3.13.18 instead of 3.13.16. transformers, peft, the model revision and the data are the same.
+  - The commit is later (c4cf9f3 instead of 38fc70d), but the two differ only in documents and results, not in code, batches or data.
+  - **Consequence:** in the seed-1 NER runs, all four non-Bantu languages are on the L4 and all eight Bantu languages are on the T4. Comparisons of methods or rates within a language are not affected. A Bantu against non-Bantu comparison mixes language with machine until the effect of the machine is measured.
+- **Checks on the merged files:**
+  - All 36 new runs are identical to the zip, and the 70 earlier runs are unchanged.
+  - The commands are exactly those of `b2c_lr_ner.txt`, and every score matches its per-sentence counts.
+  - No local code changes; deterministic and fp16.
+  - Every run has 12 test sets and 12 prediction files, and all 24 adapters are present.
+  - All 12 AdaLoRA runs reached their budget.
+- **One unstable run:** twi with LoRA at 1e-3 fell from dev F1 0.671 (epoch 1) to 0.005 (epoch 3) and did not recover. The epoch-1 checkpoint was kept.
+  - The `collapsed` flag is false, because it only looks at the best dev score.
+  - It is the only NER or POS run so far with a drop of more than 0.3. The run stays in the grid.
+- **NER grid so far:** 106 of 108 runs. Still to run: swa with LoRA at 3e-4 and 1e-3.
+
+**Mean dev F1 (x 100, seed 1) and the rate it points to:**
+
+| Method | Low rate | Middle rate | High rate | Languages | Rate |
+|---|---|---|---|---|---|
+| Full fine-tuning (1e-5, 2e-5, 5e-5) | 89.46 | **89.54** | 89.12 | 12 | 2e-5, chosen |
+| LoRA (1e-4, 3e-4, 1e-3) | 85.82 | **86.87** | 86.19 | 11, without swa | 3e-4, provisional |
+| AdaLoRA (1e-4, 3e-4, 1e-3) | 80.92 | 84.72 | **86.09** | 12 | 1e-3, chosen |
+
+- **LoRA** is provisional because the rule needs all 12 languages. For 1e-3 to win, swa would have to score 7.5 points higher at 1e-3 than at 3e-4; the largest such gain in the other 11 languages is 1.3.
+- **LoRA's choice rests on the unstable twi run:** without twi, 1e-3 leads 88.10 to 87.90. The rule includes twi, so this is reported and does not change the choice.
+- **AdaLoRA** is best at 1e-3, the highest rate tried, in 11 of 12 languages (all but wol), so its best rate may lie above the grid.
+
+**Test F1 at these rates (seed 1, 11 training languages without swa; preliminary, no noise floor yet):**
+
+| Method | In-language | Zero-shot mean (121 pairs) |
+|---|---|---|
+| Full fine-tuning, 2e-5 | 89.46 | 65.39 |
+| LoRA, 3e-4 | 86.85 | 64.58 |
+| AdaLoRA, 1e-3 | 85.49 | 61.84 |
+
+- Full fine-tuning minus LoRA is 2.61 in-language (positive in all 11) and 0.80 zero-shot (positive in 71% of pairs).
+- The in-language gap is 1.88 for the 7 Bantu languages and 3.89 for the 4 non-Bantu ones. This is the comparison that is mixed with the machine, so it is not evidence of a family or typology effect.
+
+## Next: batch b2e (written 24 Dec 2026, not run yet)
+
+`batches/b2e_lr_ner.txt`, 14 runs for Whoopie's Kaggle account on GPU T4 x2. The steps are in `run_b2e_guide.md`. [Estimate] 4.6 to 5.2 hours, from the T4 times of the 8 Bantu languages.
+- **Runs 1–2:** swa with LoRA at 3e-4 and 1e-3, the last two of the NER grid. They settle the LoRA rate.
+- **Runs 3–14:** yor, hau, wol and twi at the chosen rates (full fine-tuning 2e-5, LoRA 3e-4, AdaLoRA 1e-3), with the same setting and seed as in b2c but on T4s.
+  - **Why:** b2c ran on an L4 and the 8 Bantu languages on T4s, so machine and family are mixed in seed 1. With these runs, every language's baseline is on a T4.
+  - They go to `results/s3_seed1_t4/`, because their run names are the same as in `s3_lr_ner/` and the merge would skip them there.
+- **How they are used** (`preregistration.md`, Section 11, item 5, dated 24 Dec 2026, before the runs):
+  - The T4 runs become seed 1 of the all-data baselines for these four languages, whatever they score. The results are also reported with the b2c runs as seed 1, as a check.
+  - All 36 b2c runs stay in the learning-rate grid. Each language has all its rates on one machine, so the choice of rate is fair. The T4 repeats are not used to choose a rate.
+  - The 12 L4 and T4 pairs are reported as a measure of the machine's effect. For comparison, two seeds of one setting differ by up to 1.22 points (full fine-tuning) and 1.15 (LoRA) 95% of the time in the first round's converged NER runs (4 Bantu languages, 3 seeds, in-language test F1) [Observed].
+  - The b2c scores had been seen when this was decided, and the entry says so.
+  - If the swa runs move the LoRA rate away from 3e-4, the four LoRA repeats have to be run again at the new rate.
+- **Tested without a GPU:**
+  - The swa commands are exactly the ones the grid is missing, and the other 12 equal those in `b2c_lr_ner.txt` apart from the folder.
+  - Merging a stand-in session into a copy of the results gave 108 grid runs and 12 repeats, left the b2c rows unchanged, and added nothing the second time.
+  - The training itself was not rerun on CPU, because the commands and `train.py` are the ones already used in b2b and b2c.
+- **Push first:** Kaggle clones the branch, so the batch file must be on GitHub before the run.
