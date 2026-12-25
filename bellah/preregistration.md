@@ -260,3 +260,9 @@ Once agreed, this file is committed and every later change is dated here.
    - **If the last two grid runs (swa, LoRA) move the LoRA rate away from 3e-4,** the four LoRA repeats are run again on T4s at the new rate, and those count as seed 1.
    - **Status:** the b2c dev and test scores had been seen when this was written, so the change is reported as made after a result was seen. The reason is the machine, not the scores. As a check, the results are also reported with the b2c runs as seed 1, together with the 12 differences between the two machines.
    - The supervisor has not yet been asked about this change.
+
+**25 December 2026, after the two swa runs and before any of the T4 repeats:**
+
+6. **NER learning rate for LoRA, and the batch of the T4 repeats:**
+   - With swa in, the rule of item 2 gives 3e-4 for LoRA (mean dev F1 87.47, against 86.83 at 1e-3). The four LoRA repeats of item 5 keep that rate.
+   - Batch b2e was run with the two swa runs only. The 12 repeats of item 5 are now in their own batch, b2f. The commands are unchanged.

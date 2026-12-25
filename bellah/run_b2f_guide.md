@@ -1,18 +1,15 @@
-# How to run batch b2e on Kaggle
+# How to run batch b2f on Kaggle
 
-For Whoopie, from Bellah. 24 December 2026.
+For Whoopie, from Bellah. 25 December 2026.
 
 ## What this is
 
-Batch **b2e** has 14 training runs on named entity recognition:
+Batch **b2f** has 12 training runs on named entity recognition: Yoruba, Hausa, Wolof and Twi, with three methods each. They repeat 12 of your Colab runs, this time on Kaggle's GPUs.
 
-| Runs | Languages | Why |
-|---|---|---|
-| 2 | Swahili | The last two runs of our learning-rate search |
-| 12 | Yoruba, Hausa, Wolof and Twi, with three methods each | Repeats of 12 of your Colab runs, this time on Kaggle's GPUs |
+Your two Swahili runs (b2e) are in and passed our checks. They settled the last learning rate, so they don't need to be run again.
 
 - **Your time:** about 10 minutes to start it, and 5 minutes at the end.
-- **Kaggle's time:** about 5 hours. It runs on Kaggle's computers, so you can close your laptop.
+- **Kaggle's time:** 4 to 5 hours. It runs on Kaggle's computers, so you can close your laptop.
 - **When:** please start it by **7 pm on Friday 25 December**. This week's unused GPU hours are lost when Kaggle resets them at 2 am on 26 December (Kigali time).
 
 ## Why these need to run on Kaggle
@@ -52,16 +49,16 @@ So please run this one **on Kaggle with GPU T4 x2, not on Colab**, even if Colab
 
 3. **Turn on the internet.** It is in the **Settings** menu, or under **Session options** in the right-hand panel.
 
-4. **Change one line.** In the first code cell, change `b0_checks` to `b2e_lr_ner`, so that the line reads:
+4. **Change one line.** In the first code cell, change `b0_checks` to `b2f_seed1_t4`, so that the line reads:
 
    ```
-   BATCH = "bellah/batches/b2e_lr_ner.txt"
+   BATCH = "bellah/batches/b2f_seed1_t4.txt"
    ```
 
    Leave everything else as it is, including `HOURS = 10.5`.
 
 5. **Start it.** Click **Save Version** (top right) and check these before you click **Save**:
-   - Version Name: `b2e_lr_ner`
+   - Version Name: `b2f_seed1_t4`
    - Version Type: **Save & Run All (Commit)**
    - Advanced Settings: **Run with GPU for this session**
 
@@ -75,22 +72,22 @@ After about 5 minutes, open the running version from **View Active Events** (bot
 |---|---|
 | `Tesla T4`, twice | It is on the right GPUs. If you see any other name, stop the run and go back to step 2 |
 | `GPUs: 0 1` | Both GPUs are on. If it only says `GPUs: 0`, stop the run and go back to step 2 |
-| `[gpu 0] start 1/14` and `[gpu 1] start 2/14` | Training has started |
+| `[gpu 0] start 1/12` and `[gpu 1] start 2/12` | Training has started |
 
 You may see red pip messages about `litellm`, `datasets` or `gradio`. They are harmless.
 
 ## When it finishes
 
-1. Open the notebook, go to the **Logs** tab and find the line near the end that starts with `batch bellah/batches/b2e_lr_ner.txt:`. It says how many of the 14 runs finished.
+1. Open the notebook, go to the **Logs** tab and find the line near the end that starts with `batch bellah/batches/b2f_seed1_t4.txt:`. It says how many of the 12 runs finished.
 2. Go to the **Output** tab and download **`bellah_results.zip`**.
-3. Rename it `bellah_results_b2e.zip` and share it with me through Google Drive.
+3. Rename it `bellah_results_b2f.zip` and share it with me through Google Drive.
 4. Send me the line from step 1 as well.
 
 Please don't unzip or edit the file. I'll check it and add it to our results.
 
 ## If something goes wrong
 
-- **`No such file or directory: 'bellah/batches/b2e_lr_ner.txt'`.** The batch file isn't on GitHub yet. Tell me, then start again once I've pushed it.
+- **`No such file or directory: 'bellah/batches/b2f_seed1_t4.txt'`.** The batch file isn't on GitHub yet. Tell me, then start again once I've pushed it.
 - **A run says `FAILED` in the first minute.** This is a known start-up problem that sometimes hits one run. Let the others finish and send me the zip.
 - **Everything stopped in the first few minutes.** Send me a screenshot of the end of the log. The usual cause is that the internet or the GPUs are off.
 - **It is waiting in a queue.** This is normal. It has taken up to 40 minutes before.

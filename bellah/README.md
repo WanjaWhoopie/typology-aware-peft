@@ -18,11 +18,12 @@ left as they are and used by path, not copied.
 | `src/exposure.py` | Pretraining exposure: masked-LM pseudo-perplexity on the 204 parallel SIB-200 sentences, for any sample language (reuses `src/pseudo_perplexity.py`) |
 | `src/make_batches.py` | Writes the Step 3 batch files in `batches/` from the pre-registration |
 | `src/run_batch.py` | Runs a batch file on the GPUs of one machine (one job per GPU); lists unfinished commands; merges downloaded sessions |
-| `batches/` | Step 3 batch files: `b0_checks`, `b1_lr_pos`, `b2a/b2b/b2c_lr_ner` |
+| `batches/` | Step 3 batch files: `b0_checks`, `b1_lr_pos`, `b2a/b2b/b2c_lr_ner`, `b2e_lr_ner` (the 2 swa runs b2d did not start), `b2f_seed1_t4` (12 repeats on T4s) |
 | `data_manifest.json` | SHA-256 of every data file (120 dataset files, 4 typology database files, 12 SIB-200 test files) |
 | `requirements.txt` | Pinned transformers, peft, accelerate (torch is the platform's own, and is logged) |
 | `notebooks/kaggle_smoke.ipynb` | Step 2 smoke test on a Kaggle GPU |
 | `notebooks/kaggle_batch.ipynb` | Step 3 on Kaggle: runs one batch file on both T4s and zips the results |
+| `notebooks/colab_batch.ipynb` | Step 3 on Colab: runs one batch file on one GPU, keeps results on Google Drive so a second Run all skips finished runs, and zips them |
 
 ## Reused from the first round, by import or by path
 
@@ -254,9 +255,11 @@ Merged on 24 Dec 2026 into `results/s3_lr_ner/`. The logs are in
 - **One unstable run:** twi with LoRA at 1e-3 fell from dev F1 0.671 (epoch 1) to 0.005 (epoch 3) and did not recover. The epoch-1 checkpoint was kept.
   - The `collapsed` flag is false, because it only looks at the best dev score.
   - It is the only NER or POS run so far with a drop of more than 0.3. The run stays in the grid.
-- **NER grid so far:** 106 of 108 runs. Still to run: swa with LoRA at 3e-4 and 1e-3.
+- **Browser disconnected** from the runtime at 18:53 EAT (UTC+3) on 22 Dec, during run 8. The runtime kept training, and nothing was rerun.
+- **Training minutes per NER run on the L4** (mean, range): full 39.3 (23.9–60.3), LoRA 13.5 (3.4–21.0), AdaLoRA 21.9 (13.0–30.4).
+- **NER grid after b2c:** 106 of 108 runs. The last two (swa with LoRA at 3e-4 and 1e-3) came with b2e, below.
 
-**Mean dev F1 (x 100, seed 1) and the rate it points to:**
+**Mean dev F1 (x 100, seed 1) as it stood on 24 Dec, before the swa runs:**
 
 | Method | Low rate | Middle rate | High rate | Languages | Rate |
 |---|---|---|---|---|---|
@@ -279,21 +282,70 @@ Merged on 24 Dec 2026 into `results/s3_lr_ner/`. The logs are in
 - Full fine-tuning minus LoRA is 2.61 in-language (positive in all 11) and 0.80 zero-shot (positive in 71% of pairs).
 - The in-language gap is 1.88 for the 7 Bantu languages and 3.89 for the 4 non-Bantu ones. This is the comparison that is mixed with the machine, so it is not evidence of a family or typology effect.
 
-## Next: batch b2e (written 24 Dec 2026, not run yet)
+## Batch b2e on Kaggle: NER learning-rate grid, swa leftovers (25 Dec 2026, version 1 on a second account, commit c4cf9f3, 2 x Tesla T4, fp16)
 
-`batches/b2e_lr_ner.txt`, 14 runs for Whoopie's Kaggle account on GPU T4 x2. The steps are in `run_b2e_guide.md`. [Estimate] 4.6 to 5.2 hours, from the T4 times of the 8 Bantu languages.
-- **Runs 1–2:** swa with LoRA at 3e-4 and 1e-3, the last two of the NER grid. They settle the LoRA rate.
-- **Runs 3–14:** yor, hau, wol and twi at the chosen rates (full fine-tuning 2e-5, LoRA 3e-4, AdaLoRA 1e-3), with the same setting and seed as in b2c but on T4s.
+Merged on 25 Dec 2026 into `results/s3_lr_ner/`. The logs are in
+`results/_sessions/b2e_lr_ner_2026-12-25T101009/` (the folder name is in UTC) [Observed].
+- **Purpose:** the 2 swa LoRA runs (3e-4 and 1e-3) that b2d did not start. They are lines of `b2b_lr_ner.txt`, copied unchanged into `batches/b2e_lr_ner.txt`.
+- **Changed in the Kaggle copy only:**
+  - `BATCH` is set to `b2e_lr_ner.txt`. The 10.5 h limit is unchanged.
+  - `b2e_lr_ner.txt` was not on GitHub when the run started; it was pushed later, in 5abcbaa.
+  - So the first cell holds the two commands, and the run cell writes the file if the clone does not have it. The commands are identical to the file's.
+- **Run:** the session took 1,776 s (0.49 h).
+  - 2 of 2 commands finished in 0.45 h, one per GPU, and none failed.
+  - Torch 2.11.0+cu130 and Python 3.13.16, the same as b0–b2d.
+- **Checks on the merged files:**
+  - Both runs and their 24 result rows are identical to the downloaded copy.
+  - Both are at commit c4cf9f3 with no local changes, use the pinned model revision and the same data, are deterministic and fp16, and neither collapsed.
+  - Each has 12 test sets, 12 prediction files and its adapter.
+  - Rechecked on 25 Dec from the pushed files: the 106 earlier runs are unchanged. Recomputing F1 from the saved predictions gives the same counts in all but 9 of 39,014 sentences, and in those 9 two labels are exactly tied.
+- **Training minutes:** LoRA 3e-4 22.3, LoRA 1e-3 27.1 (wall-clock, from the log).
+- **Scores:** dev 0.9403 at 3e-4 (best epoch 11 of 16), dev 0.9381 at 1e-3 (best epoch 14 of 19). Neither diverged.
+- **NER grid:** complete, 108 of 108 runs.
+
+## NER learning rates (chosen 25 Dec 2026, after b2e)
+
+Mean dev score of the training language over the 12 languages [Observed]. Following Section 11 of the
+pre-registration, this mean alone picks the rate; ties go to the default, and test scores are not used.
+
+| Method | Grid (mean dev) | Chosen |
+|---|---|---|
+| Full | 1e-5: 0.89458 · 2e-5: **0.89544** · 5e-5: 0.89116 | 2e-5, the default (0.09 points above 1e-5) |
+| LoRA | 1e-4: 0.86466 · 3e-4: **0.87470** · 1e-3: 0.86829 | 3e-4, the default (0.64 points above 1e-3) |
+| AdaLoRA | 1e-4: 0.80916 · 3e-4: 0.84724 · 1e-3: **0.86092** | 1e-3 (1.37 points above 3e-4) |
+
+- **Per language** (the rate with the best dev score):
+  - Full: 2e-5 in 7 languages, 1e-5 in 3 (sna, yor, hau), 5e-5 in 2 (xho, twi).
+  - LoRA: 1e-3 in 6, 3e-4 in 5, 1e-4 in 1 (tsn).
+  - AdaLoRA: 1e-3 in 11, 3e-4 in 1 (wol).
+- **Top of the grid:** AdaLoRA chose the highest rate tried, as it did for POS.
+  - A higher rate was not tried. Adding one now would be a change made after seeing dev results, and would need a dated entry in the pre-registration.
+- **Rates for Step 3 onwards:**
+  - POS: full 2e-5, LoRA 1e-3, AdaLoRA 1e-3.
+  - NER: full 2e-5, LoRA 3e-4, AdaLoRA 1e-3.
+  - The grid runs at these rates count as seed 1 of the all-data baselines (Section 11, item 3), except NER for yor, hau, wol and twi. For those four, the T4 repeats of batch b2f count (items 5 and 6).
+- **LoRA's choice rests on the unstable twi run at 1e-3:** without twi, 1e-3 leads 88.62 to 88.46. The rule includes twi, so this is reported and does not change the choice.
+
+**Test F1 at these rates (seed 1, 12 training languages, b2c runs for yor, hau, wol and twi; preliminary, no noise floor yet) [Observed]:**
+
+| Method | In-language | Zero-shot mean (132 pairs) |
+|---|---|---|
+| Full fine-tuning, 2e-5 | 89.72 | 65.08 |
+| LoRA, 3e-4 | 87.28 | 64.35 |
+| AdaLoRA, 1e-3 | 85.99 | 61.62 |
+
+- Full fine-tuning minus LoRA is 2.44 in-language (positive in all 12) and 0.74 zero-shot (positive in 68% of pairs).
+- The in-language gap is 1.71 for the 8 Bantu languages (T4) and 3.89 for the 4 non-Bantu ones (L4). Family and machine are mixed here, so it is not evidence of a family or typology effect.
+
+## Next: batch b2f (written 25 Dec 2026, not run yet)
+
+`batches/b2f_seed1_t4.txt`, 12 runs on Kaggle's GPU T4 x2. The steps are in `run_b2f_guide.md`. [Estimate] 4 to 5 hours, from the T4 times of the 8 Bantu languages.
+- **Runs:** yor, hau, wol and twi at the chosen rates (full fine-tuning 2e-5, LoRA 3e-4, AdaLoRA 1e-3), with the same setting and seed as in b2c but on T4s. They were first written as runs 3–14 of b2e, which was run with its two swa runs only.
   - **Why:** b2c ran on an L4 and the 8 Bantu languages on T4s, so machine and family are mixed in seed 1. With these runs, every language's baseline is on a T4.
   - They go to `results/s3_seed1_t4/`, because their run names are the same as in `s3_lr_ner/` and the merge would skip them there.
-- **How they are used** (`preregistration.md`, Section 11, item 5, dated 24 Dec 2026, before the runs):
+- **How they are used** (`preregistration.md`, Section 11, items 5 and 6, dated 24 and 25 Dec 2026, before the runs):
   - The T4 runs become seed 1 of the all-data baselines for these four languages, whatever they score. The results are also reported with the b2c runs as seed 1, as a check.
   - All 36 b2c runs stay in the learning-rate grid. Each language has all its rates on one machine, so the choice of rate is fair. The T4 repeats are not used to choose a rate.
   - The 12 L4 and T4 pairs are reported as a measure of the machine's effect. For comparison, two seeds of one setting differ by up to 1.22 points (full fine-tuning) and 1.15 (LoRA) 95% of the time in the first round's converged NER runs (4 Bantu languages, 3 seeds, in-language test F1) [Observed].
   - The b2c scores had been seen when this was decided, and the entry says so.
-  - If the swa runs move the LoRA rate away from 3e-4, the four LoRA repeats have to be run again at the new rate.
-- **Tested without a GPU:**
-  - The swa commands are exactly the ones the grid is missing, and the other 12 equal those in `b2c_lr_ner.txt` apart from the folder.
-  - Merging a stand-in session into a copy of the results gave 108 grid runs and 12 repeats, left the b2c rows unchanged, and added nothing the second time.
-  - The training itself was not rerun on CPU, because the commands and `train.py` are the ones already used in b2b and b2c.
 - **Push first:** Kaggle clones the branch, so the batch file must be on GitHub before the run.

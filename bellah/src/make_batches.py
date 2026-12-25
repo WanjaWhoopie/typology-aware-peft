@@ -4,8 +4,10 @@
   b0_checks       pipeline checks before the grid (preregistration.md, Section 11, item 4) and pretraining exposure
   b1_lr_pos       learning-rate grid, POS: 12 languages x 3 methods x 3 rates, seed 1, all data
   b2a/b2b/b2c     the same for NER, in three parts of 4 languages (one Kaggle session each)
-  b2e_lr_ner      the last two grid runs (swa LoRA), and the chosen-rate runs of yor, hau, wol and twi repeated on
-                  T4s, because b2c ran on an L4 and every other language on T4s
+  b2f_seed1_t4    the chosen-rate NER runs of yor, hau, wol and twi repeated on T4s, because b2c ran on an L4 and
+                  every other language on T4s (Section 11, items 5 and 6)
+
+b2e_lr_ner (the last two grid runs, swa LoRA) was copied by hand from b2b_lr_ner and is not written here.
 
 Every grid run is tested on all 12 test sets and keeps its adapter and predictions: the runs at the chosen rate
 become seed 1 of the all-data baselines (Section 11, item 3). Later batches (seeds 2-5, low data, transfer) are
@@ -67,17 +69,15 @@ def main():
     for part, langs in zip("abc", [D.SAMPLE[0:4], D.SAMPLE[4:8], D.SAMPLE[8:12]]):
         write(f"b2{part}_lr_ner", [f"# Step 3, batch 2{part}: learning-rate grid for NER, languages {' '.join(langs)} "
                                    "(preregistration.md, Sections 3 and 11)."], grid_lines("ner", langs), "ner")
-    swa = [l for l in grid_lines("ner", ["swa"]) if "--tag lora_lr3e-04" in l or "--tag lora_lr1e-03" in l]
     b2c = [l.replace("/s3_lr_ner", "/s3_seed1_t4") for l in grid_lines("ner", D.SAMPLE[8:12])]
     t4 = [l for tag in ("full_lr2e-05", "lora_lr3e-04", "adalora_lr1e-03") for l in b2c if f"--tag {tag} " in l]
-    write("b2e_lr_ner", [
-        "# Step 3, batch 2e (24 Dec 2026): run on Kaggle's GPU T4 x2, not on Colab or another GPU.",
-        "# 1-2.  The last two runs of the NER learning-rate grid: swa with LoRA at 3e-4 and 1e-3.",
-        "# 3-14. yor, hau, wol and twi at the chosen rates (full 2e-5, LoRA 3e-4, AdaLoRA 1e-3), repeated on T4s with",
-        "#       the setting and seed of b2c. b2c ran on an NVIDIA L4 and the 8 Bantu languages on T4s, so a difference",
-        "#       between Bantu and non-Bantu languages could come from the machine. These go to their own folder,",
-        "#       s3_seed1_t4, because their run names are the same as in s3_lr_ner."],
-        swa + t4, est="# [Estimate] about 9 T4-hours, so about 4.6 hours on Kaggle's two T4s")
+    write("b2f_seed1_t4", [
+        "# Step 3, batch 2f (25 Dec 2026): run on Kaggle's GPU T4 x2, not on Colab or another GPU.",
+        "# yor, hau, wol and twi at the chosen rates (full 2e-5, LoRA 3e-4, AdaLoRA 1e-3), repeated on T4s with the",
+        "# setting and seed of b2c. b2c ran on an NVIDIA L4 and the 8 Bantu languages on T4s, so a difference between",
+        "# Bantu and non-Bantu languages could come from the machine. These go to their own folder, s3_seed1_t4,",
+        "# because their run names are the same as in s3_lr_ner (preregistration.md, Section 11, items 5 and 6)."],
+        t4, est="# [Estimate] about 8 T4-hours, so about 4 to 5 hours on Kaggle's two T4s")
 
 
 if __name__ == "__main__":
