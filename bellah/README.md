@@ -18,7 +18,7 @@ left as they are and used by path, not copied.
 | `src/exposure.py` | Pretraining exposure: masked-LM pseudo-perplexity on the 204 parallel SIB-200 sentences, for any sample language (reuses `src/pseudo_perplexity.py`) |
 | `src/make_batches.py` | Writes the Step 3 batch files in `batches/` from the pre-registration |
 | `src/run_batch.py` | Runs a batch file on the GPUs of one machine (one job per GPU); lists unfinished commands; merges downloaded sessions |
-| `batches/` | Step 3 batch files: `b0_checks`, `b1_lr_pos`, `b2a/b2b/b2c_lr_ner`, `b2e_lr_ner` (the 2 swa runs b2d did not start), `b2f_seed1_t4` (12 repeats on T4s) |
+| `batches/` | Step 3 batch files: `b0_checks`, `b1_lr_pos`, `b2a/b2b/b2c_lr_ner`, `b2e_lr_ner` (the 2 swa runs b2d did not start), `b2f_seed1_t4` (12 repeats on T4s), `b3_seed2` to `b3_seed5` (all-data baselines, one seed each) |
 | `data_manifest.json` | SHA-256 of every data file (120 dataset files, 4 typology database files, 12 SIB-200 test files) |
 | `requirements.txt` | Pinned transformers, peft, accelerate (torch is the platform's own, and is logged) |
 | `notebooks/kaggle_smoke.ipynb` | Step 2 smoke test on a Kaggle GPU |
@@ -349,3 +349,18 @@ pre-registration, this mean alone picks the rate; ties go to the default, and te
   - The 12 L4 and T4 pairs are reported as a measure of the machine's effect. For comparison, two seeds of one setting differ by up to 1.22 points (full fine-tuning) and 1.15 (LoRA) 95% of the time in the first round's converged NER runs (4 Bantu languages, 3 seeds, in-language test F1) [Observed].
   - The b2c scores had been seen when this was decided, and the entry says so.
 - **Push first:** Kaggle clones the branch, so the batch file must be on GitHub before the run.
+
+## Next: batches b3_seed2 to b3_seed5 (written 25 Dec 2026, not run yet)
+
+Seeds 2–5 of the all-data baselines at the chosen rates (`preregistration.md`, Section 11, item 3), on Kaggle's GPU T4 x2. The steps are in `run_b3_guide.md`.
+- **Runs:** 48 per seed, 192 in all: full fine-tuning and LoRA, NER and POS, 12 languages. Each run is tested on all 12 test sets, so it gives in-language and zero-shot scores.
+  - The commands are those of the seed-1 grid runs at the chosen rates, with only the seed and the output folder changed.
+  - AdaLoRA's seeds 2–5 are not included. They come later, because Gate A compares full fine-tuning with LoRA.
+- **Who runs what:** Whoopie runs seeds 2 and 3 (and b2f); Bellah runs seeds 4 and 5. The split is by seed, so every comparison of methods or languages stays inside one session.
+- **Time:** [Estimate] 9.1 h per seed on two T4s, and 10.5 h if Kaggle is 15% slower. This comes from the measured seed-1 times. The times of yor, hau, wol and twi were measured on an L4 and scaled up.
+- **50 commands for 48 runs:** two short POS runs go first, because one of the first two jobs of a session can die in the start-up race described under b1. They are listed again at the end, where `train.py` skips them if they finished.
+- **Results** go to `results/s3_base_ner/` and `results/s3_base_pos/`. Before the statistics, seed 1 has to be added to these folders:
+  - NER: the 8 Bantu languages from `s3_lr_ner/`, and yor, hau, wol and twi from `s3_seed1_t4/`.
+  - POS: all 12 languages from `s3_lr_pos/`.
+- **Checked on 25 Dec 2026, on CPU with training replaced by a stand-in:** all 48 runs of the seed-2 batch were recorded once. A simulated start-up crash of command 1 was repaired by its repeat at the end.
+- **Push first:** Kaggle clones the branch, so the batch files must be on GitHub before the runs.

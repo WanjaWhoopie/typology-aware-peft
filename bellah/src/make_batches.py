@@ -6,12 +6,14 @@
   b2a/b2b/b2c     the same for NER, in three parts of 4 languages (one Kaggle session each)
   b2f_seed1_t4    the chosen-rate NER runs of yor, hau, wol and twi repeated on T4s, because b2c ran on an L4 and
                   every other language on T4s (Section 11, items 5 and 6)
+  b3_seed2 .. 5   seeds 2-5 of the all-data baselines at the chosen rates: full fine-tuning and LoRA, NER and POS,
+                  12 languages, one Kaggle session per seed (Section 11, item 3). AdaLoRA's seeds come later
 
 b2e_lr_ner (the last two grid runs, swa LoRA) was copied by hand from b2b_lr_ner and is not written here.
 
 Every grid run is tested on all 12 test sets and keeps its adapter and predictions: the runs at the chosen rate
-become seed 1 of the all-data baselines (Section 11, item 3). Later batches (seeds 2-5, low data, transfer) are
-written once the rates are chosen.
+become seed 1 of the all-data baselines (Section 11, item 3). Later batches (AdaLoRA seeds, low data, transfer) are
+added here when their turn comes.
 
     python bellah/src/make_batches.py
 """
@@ -30,6 +32,10 @@ ALL = " ".join(D.SAMPLE)
 MINUTES = {("pos", "full"): 4.5, ("pos", "lora"): 3.2, ("pos", "adalora"): 3.4,
            ("ner", "full"): 42, ("ner", "lora"): 21, ("ner", "adalora"): 22}
 
+# Chosen on dev from the grid (README.md, batches b1 and b2e)
+CHOSEN = {("ner", "full"): "2e-05", ("ner", "lora"): "3e-04", ("pos", "full"): "2e-05", ("pos", "lora"): "1e-03"}
+LONGEST_FIRST = "kin nya yor swa wol sna zul twi hau lug xho tsn".split()  # by full fine-tuning time on NER, seed 1
+
 
 def grid_lines(task, langs):
     lines = []
@@ -39,6 +45,17 @@ def grid_lines(task, langs):
                 lines.append(f"{TRAIN} --task {task} --method {method} --lr {lr} --tag {method}_lr{lr} "
                              f"--train_langs {lang} --eval_langs {ALL} --seeds 1 --out {{ROOT}}/s3_lr_{task}")
     return lines
+
+
+def seed_lines(seed):
+    """One seed of the all-data baselines, longest runs first so both GPUs finish together. Two short runs go first,
+    because one of the first two jobs of a session can die in a start-up race (README.md, batch b1). They are listed
+    again at the end: train.py skips them there if they finished, and runs them if they did not."""
+    lines = [f"{TRAIN} --task {task} --method {method} --lr {lr} --tag {method}_lr{lr} --train_langs {lang} "
+             f"--eval_langs {ALL} --seeds {seed} --out {{ROOT}}/s3_base_{task}"
+             for (task, method), lr in CHOSEN.items() for lang in LONGEST_FIRST]
+    first = lines[-2:]
+    return first + lines[:-2] + first
 
 
 def write(name, header, lines, task=None, est=None):
@@ -78,6 +95,13 @@ def main():
         "# Bantu and non-Bantu languages could come from the machine. These go to their own folder, s3_seed1_t4,",
         "# because their run names are the same as in s3_lr_ner (preregistration.md, Section 11, items 5 and 6)."],
         t4, est="# [Estimate] about 8 T4-hours, so about 4 to 5 hours on Kaggle's two T4s")
+    for seed in (2, 3, 4, 5):
+        write(f"b3_seed{seed}", [
+            f"# Step 3, batch 3, seed {seed} (25 Dec 2026): run on Kaggle's GPU T4 x2, not on Colab or another GPU.",
+            "# All-data baselines at the chosen rates (preregistration.md, Section 11, item 3): 48 runs, which are",
+            "# full fine-tuning and LoRA, NER and POS, 12 languages. The first two commands are repeated at the end in",
+            "# case one of them dies at start-up; a finished run is skipped, so the repeat then takes under a minute."],
+            seed_lines(seed), est="# [Estimate] about 18 T4-hours, so about 9 to 10 hours on Kaggle's two T4s")
 
 
 if __name__ == "__main__":
