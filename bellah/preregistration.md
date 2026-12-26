@@ -266,3 +266,16 @@ Once agreed, this file is committed and every later change is dated here.
 6. **NER learning rate for LoRA, and the batch of the T4 repeats:**
    - With swa in, the rule of item 2 gives 3e-4 for LoRA (mean dev F1 87.47, against 86.83 at 1e-3). The four LoRA repeats of item 5 keep that rate.
    - Batch b2e was run with the two swa runs only. The 12 repeats of item 5 are now in their own batch, b2f. The commands are unchanged.
+
+**26 December 2026, before any run of the 100-sentence regime under this protocol** (approved by Bellah the same day; the supervisor has not yet been asked):
+
+7. **The 100-sentence regime (batches b4_n100_seed1, 2 and 3):**
+   - **Training length:** up to 100 epochs with patience 20, instead of 20 and 5, for every method in this regime. All other regimes keep 20 and 5.
+     - **Reason:** 100 sentences give 7 training steps per epoch, so 20 epochs are 140 steps. All-data NER takes 219 to 490 steps for one epoch.
+     - **Evidence, first-round pilot** (4 languages, 40 epochs allowed, patience 5): the best epoch was after 20 in 21 of the 24 LoRA runs and 11 of the 24 full fine-tuning runs, and 7 LoRA runs were still going at epoch 40. One LoRA run (NER, isiZulu, seed 3) was stopped at epoch 6 with a test F1 of 0.03.
+     - The old limit would therefore cut LoRA off more often than full fine-tuning, and part of the gap would only show the time limit.
+   - **Seeds and subsets:** 3 seeds x 3 subsets, so 9 runs per language, task and method, as in the few-shot transfer regime. Section 6 fixes the 3 subsets, but not whether they are crossed with all 5 seeds. That would be 15 runs, and is left out because of the compute.
+   - **Learning rates:** those chosen on all data (item 2). They are not tuned again for 100 sentences, and this is stated as a limitation.
+   - **Noise floor:** sigma is taken over seeds within one language and one subset. Another subset is another setting, not a rerun, and the comparisons are paired by subset. `stats.py noise` pooled the subsets before; results with one subset do not change.
+   - **Methods:** full fine-tuning and LoRA, which Gate A needs. AdaLoRA follows only if the regime passes, and its budget schedule (8 epochs, here 56 steps) must be set again first.
+   - **Known before this was written:** the first-round pilot scores at 100 sentences, and the all-data results of seeds 1 to 5. No 100-sentence run existed for the current languages, learning rates and LoRA rank together.

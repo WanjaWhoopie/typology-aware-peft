@@ -175,7 +175,8 @@ def cmd_noise(a):
     ra = select(rows_of(a.a, a.tag_a), a.cells, a.tgts, a.srcs)
     cell = defaultdict(list)
     for r in ra:
-        cell[(r["src"], r["tgt"], r["train_size"])].append(r["score"] * 100)
+        # one cell per subset: another 100 sentences is another setting, not a rerun (preregistration.md, item 7)
+        cell[(r["src"], r["tgt"], r["train_size"], r["subset"])].append(r["score"] * 100)
     sds = {c: np.std(v, ddof=1) for c, v in cell.items() if len(v) > 1}
     print(f"seed spread in {a.a}: {len(sds)} cells with 2+ runs")
     for k in ("in", "transfer"):

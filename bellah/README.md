@@ -407,3 +407,14 @@ Seeds 2–5 of the all-data baselines at the chosen rates (`preregistration.md`,
   - POS: all 12 languages from `s3_lr_pos/`.
 - **Checked on 25 Dec 2026, on CPU with training replaced by a stand-in:** all 48 runs of the seed-2 batch were recorded once. A simulated start-up crash of command 1 was repaired by its repeat at the end.
 - **Push first:** Kaggle clones the branch, so the batch files must be on GitHub before the runs.
+
+## Batches b4_n100_seed1, 2 and 3: 100 training sentences (written 26 Dec 2026, not run yet)
+
+- **Purpose:** the 100-sentence regime of RQ1: does LoRA fall further behind full fine-tuning when a language has only 100 training sentences? (`preregistration.md`, Section 6 and Section 11, item 7)
+- **Runs:** 144 per seed (432 in all): full fine-tuning and LoRA, NER and POS, 12 languages, 3 fixed samples of 100 sentences, each with 100 dev sentences. Learning rates as chosen on all data. Each run is tested on its own language's full test set. Results go to `s3_n100_ner` and `s3_n100_pos`.
+- **Changed for this regime:** up to 100 epochs with patience 20 (elsewhere 20 and 5), because an epoch is only 7 steps.
+- **Time [Estimate]:** 5 to 7 hours per seed on Kaggle's two T4s, so 15 to 21 hours for all three. At most about 7 hours if no run stops early.
+- **Checked on 26 Dec without a GPU:**
+  - All 50 commands of seed 1 ran through `train.py` with a tiny stand-in model (LoRA itself was replaced by a stand-in too): 144 distinct runs, 100 training and 100 dev sentences each, and the two repeated commands were skipped. Seeds 2 and 3 are the same commands with another seed.
+  - A full fine-tuning run frees its weights and optimizer before the next one starts, so three runs per command fit on a T4.
+  - Every NER sample has at least 5 examples of each entity type, and no training sentence is in its dev sample.

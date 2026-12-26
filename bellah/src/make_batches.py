@@ -8,6 +8,8 @@
                   every other language on T4s (Section 11, items 5 and 6)
   b3_seed2 .. 5   seeds 2-5 of the all-data baselines at the chosen rates: full fine-tuning and LoRA, NER and POS,
                   12 languages, one Kaggle session per seed (Section 11, item 3). AdaLoRA's seeds come later
+  b4_n100_seed1 .. 3  100 training sentences: full fine-tuning and LoRA, NER and POS, 12 languages, 3 subsets, one
+                  Kaggle session per seed (Section 11, item 7: up to 100 epochs, patience 20)
 
 b2e_lr_ner (the last two grid runs, swa LoRA) was copied by hand from b2b_lr_ner and is not written here.
 
@@ -58,6 +60,19 @@ def seed_lines(seed):
     return first + lines[:-2] + first
 
 
+def low_lines(seed):
+    """One seed of the 100-sentence regime. Each command trains its three subsets one after the other, and scores the
+    training language's own test set only (transfer is a separate regime). The first two commands are listed again
+    at the end, as in seed_lines."""
+    order = [("ner", "full"), ("pos", "full"), ("ner", "lora"), ("pos", "lora")]
+    lines = [f"{TRAIN} --task {task} --method {method} --lr {CHOSEN[task, method]} --tag {method}_lr{CHOSEN[task, method]} "
+             f"--train_langs {lang} --eval_langs {lang} --train_size 100 --dev_size 100 --subsets 1 2 3 "
+             f"--epochs 100 --patience 20 --seeds {seed} --out {{ROOT}}/s3_n100_{task}"
+             for task, method in order for lang in LONGEST_FIRST]
+    first = lines[-2:]
+    return first + lines[:-2] + first
+
+
 def write(name, header, lines, task=None, est=None):
     hours = sum(MINUTES[(task, l.split("--method ")[1].split()[0])] for l in lines) / 60 if task else None
     est = est or (f"# [Estimate] about {hours:.0f} T4-hours, so about {hours / 2:.1f} hours on Kaggle's two T4s"
@@ -102,6 +117,14 @@ def main():
             "# full fine-tuning and LoRA, NER and POS, 12 languages. The first two commands are repeated at the end in",
             "# case one of them dies at start-up; a finished run is skipped, so the repeat then takes under a minute."],
             seed_lines(seed), est="# [Estimate] about 18 T4-hours, so about 9 to 10 hours on Kaggle's two T4s")
+    for seed in (1, 2, 3):
+        write(f"b4_n100_seed{seed}", [
+            f"# Step 3, batch 4, seed {seed} (26 Dec 2026): run on Kaggle's GPU T4 x2, not on Colab or another GPU.",
+            "# 100 training sentences, in-language (preregistration.md, Section 6 and Section 11, item 7): 144 runs, which",
+            "# are full fine-tuning and LoRA, NER and POS, 12 languages, 3 subsets of 100 sentences with 100 dev sentences.",
+            "# Up to 100 epochs with patience 20, because an epoch is only 7 steps here. Each command does 3 runs. The",
+            "# first two commands are repeated at the end in case one dies at start-up; finished runs are skipped."],
+            low_lines(seed), est="# [Estimate] 10 to 14 T4-hours, so 5 to 7 hours on Kaggle's two T4s")
 
 
 if __name__ == "__main__":
