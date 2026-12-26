@@ -1,0 +1,125 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+1 runs to do (0 already finished); arm lora_lr1e-03
+
+[1/1] pos__lora__lora_lr1e-03__tsn__nall__sub1__seed4
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]Loading weights:  52%|█████▏    | 201/389 [00:00<00:00, 2003.68it/s]Loading weights: 100%|██████████| 389/389 [00:00<00:00, 2302.18it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: Davlan/afro-xlmr-large-76L
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+lm_head.layer_norm.weight | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+lm_head.bias              | UNEXPECTED | 
+classifier.weight         | MISSING    | 
+classifier.bias           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+/usr/local/lib/python3.13/dist-packages/peft/import_utils.py:195: UserWarning: Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported. torchao support in PEFT is disabled; if you want to use a torchao-quantized model with PEFT, please upgrade torchao.
+  warnings.warn(
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files:  75%|███████▌  | 6/8 [00:00<00:00, 51.12it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 21.16it/s]
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/dist-packages/sigstore/_internal/tuf.py", line 117, in __init__
+    self._updater = Updater(
+                    ~~~~~~~^
+        metadata_dir=str(self._metadata_dir),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        bootstrap=root_json,
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/tuf/ngclient/updater.py", line 148, in __init__
+    self._update_root_symlink()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/tuf/ngclient/updater.py", line 373, in _update_root_symlink
+    os.symlink(current, linkname)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+FileExistsError: [Errno 17] File exists: 'root_history/15.root.json' -> '/root/.local/share/sigstore-python/tuf/https%3A%2F%2Ftuf-repo-cdn.sigstore.dev/root.json'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/repo/bellah/src/train.py", line 366, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/repo/bellah/src/train.py", line 353, in main
+    run, rows = train_one(srcs, sub, seed, data, labels, tok, args, device, amp_dtype, out, rid)
+                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/repo/bellah/src/train.py", line 180, in train_one
+    model.train()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 2905, in train
+    module.train(mode)
+    ~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 2905, in train
+    module.train(mode)
+    ~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_utils.py", line 5100, in train
+    self.kernels_mode = Mode.INFERENCE if not mode else Mode.TRAINING
+    ^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 2075, in __setattr__
+    super().__setattr__(name, value)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_utils.py", line 4855, in kernels_mode
+    self.set_use_kernels(value is not None, mode=value)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_utils.py", line 3922, in set_use_kernels
+    kernelize(self, device_map=device_map)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 341, in wrapper
+    return fn(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/integrations/hub_kernels.py", line 569, in kernelize
+    _kernels_kernelize(model, device=used_device, mode=used_mode, use_fallback=KernelizeFallback.ALL)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/kernels/_internals/layer/kernelize.py", line 291, in kernelize
+    kernelize_layer(
+    ~~~~~~~~~~~~~~~^
+        module,
+        ^^^^^^^
+    ...<3 lines>...
+        device_index=device_index,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/kernels/_internals/layer/layer.py", line 690, in kernelize_layer
+    layer = _get_layer_memoize(repo, module_class)
+  File "/usr/local/lib/python3.13/dist-packages/kernels/_internals/layer/layer.py", line 822, in _get_layer_memoize
+    layer = repo.load()
+  File "/usr/local/lib/python3.13/dist-packages/kernels/_internals/layer/layer.py", line 148, in load
+    kernel = get_kernel(
+        self._repo_id,
+    ...<4 lines>...
+        check_arch=self._check_arch,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/kernels/_internals/load.py", line 194, in get_kernel
+    return get_kernel_with_resolver(
+        api=api,
+    ...<4 lines>...
+        metadata_validator=AllMetadataValidator(validators=validators),
+    )
+  File "/usr/local/lib/python3.13/dist-packages/kernels/_internals/load.py", line 122, in get_kernel_with_resolver
+    tree_only_local.validate_kernel(kernel_validator)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/kernels/_internals/deps.py", line 72, in validate_kernel
+    validator.validate_kernel(kernel=self.location)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/kernels/_internals/validate.py", line 249, in validate_kernel
+    validator.validate_kernel(kernel=kernel)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/kernels/_internals/validate.py", line 186, in validate_kernel
+    result = verify_signature(kernel.variant_path, policy=self.policy, location=location)
+  File "/usr/local/lib/python3.13/dist-packages/kernels/_internals/verify.py", line 243, in verify_signature
+    verifier = Verifier.production()
+  File "/usr/local/lib/python3.13/dist-packages/sigstore/verify/verifier.py", line 112, in production
+    config = ClientTrustConfig.production(offline=offline)
+  File "/usr/local/lib/python3.13/dist-packages/sigstore/models.py", line 937, in production
+    return cls.from_tuf(DEFAULT_TUF_URL, offline)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/sigstore/models.py", line 963, in from_tuf
+    updater = TrustUpdater(url, offline, bootstrap_root)
+  File "/usr/local/lib/python3.13/dist-packages/sigstore/_internal/tuf.py", line 129, in __init__
+    raise TUFError("Failed to refresh TUF metadata") from e
+sigstore.errors.TUFError: Failed to refresh TUF metadata

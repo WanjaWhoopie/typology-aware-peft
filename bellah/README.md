@@ -337,6 +337,49 @@ pre-registration, this mean alone picks the rate; ties go to the default, and te
 - Full fine-tuning minus LoRA is 2.44 in-language (positive in all 12) and 0.74 zero-shot (positive in 68% of pairs).
 - The in-language gap is 1.71 for the 8 Bantu languages (T4) and 3.89 for the 4 non-Bantu ones (L4). Family and machine are mixed here, so it is not evidence of a family or typology effect.
 
+## Batches b3_seed2 to b3_seed5 on Kaggle: all-data baselines (26 Dec 2026, commit a53b204, 2 x Tesla T4 each, fp16)
+
+Merged on 26 Dec 2026 into `results/s3_base_ner/` and `results/s3_base_pos/`. The logs are in
+`results/_sessions/b3_seed2_2026-12-26T002822/`, `b3_seed3_2026-12-26T002901/`, `b3_seed4_2026-12-26T000945/` and `b3_seed5_2026-12-26T001027/` (names in UTC) [Observed].
+- **Who ran what:** seeds 2 and 3 by Whoopie (pushed in e1a93c3 and da813e8); seeds 4 and 5 by Bellah (versions 6 and 7 of the Kaggle notebook).
+- **Purpose:** seeds 2 to 5 of full fine-tuning and LoRA at the chosen rates, NER and POS, 12 languages (`preregistration.md`, Section 11, item 3).
+- **Changed in the Kaggle copy only (seeds 4 and 5):** `BATCH`. `HOURS` is 10.5. The lines that built b2d were removed from the run cell.
+- **Runs:** seeds 4 and 5 ran at the same time.
+  - Seed 2: 50 of 50 commands in 9.09 h, 48 of 48 runs, none failed.
+  - Seed 3: 50 of 50 commands in 8.34 h, 48 of 48 runs, none failed.
+  - Seed 4: 31,230 s (8.67 h), 48 of 48 runs. Command 2 (POS LoRA, tsn) failed after 19 s with sigstore's `TUFError`, the start-up race described under b1. Its repeat, command 50, finished.
+  - Seed 5: 32,644 s (9.07 h), 48 of 48 runs, none failed.
+  - Seeds 4 and 5 together used 17.7 h of Bellah's 30 GPU hours for the week.
+- **Checks on the merged files:**
+  - The runs are exactly the 192 planned ones, once each, with 12 test sets, 12 prediction files and, for LoRA, the adapter.
+  - All 2,592 adapter and prediction files and all rows are identical to the four downloaded zips.
+  - The weights of the 96 LoRA runs (`*.safetensors`) are ignored by Git, so they exist only on Bellah's laptop and in the four zips. They are needed for the source-language dev scores (RQ2).
+  - All are at commit a53b204 with no local changes, on Tesla T4s, with the same package versions, model revision, data and settings as the seed-1 T4 runs. All are deterministic, and none collapsed.
+  - Recomputing F1 from the saved predictions of 16 NER runs (4 per seed) gives the same counts in all but 117 of 312,112 sentences, and in those 117 two labels are exactly tied.
+- **Mean test scores** (entity F1 for NER, accuracy for POS), next to seed 1 from the grid. Preliminary: seed 1 of yor, hau, wol and twi NER is still the L4 run (b2f replaces it), and no test has been run.
+
+  | Task | Seed | Full, in-language | LoRA, in-language | Gap | Full, zero-shot | LoRA, zero-shot | Gap |
+  |---|---|---|---|---|---|---|---|
+  | NER | 1 | 89.72 | 87.28 | 2.44 | 65.08 | 64.35 | 0.74 |
+  | NER | 2 | 89.62 | 87.95 | 1.67 | 64.60 | 64.06 | 0.54 |
+  | NER | 3 | 89.43 | 87.80 | 1.64 | 64.41 | 64.28 | 0.13 |
+  | NER | 4 | 89.35 | 87.50 | 1.85 | 64.86 | 63.71 | 1.15 |
+  | NER | 5 | 89.65 | 87.84 | 1.81 | 64.70 | 64.16 | 0.54 |
+  | POS | 1 | 90.92 | 90.84 | 0.08 | 59.42 | 58.40 | 1.02 |
+  | POS | 2 | 90.93 | 90.85 | 0.08 | 60.31 | 58.86 | 1.46 |
+  | POS | 3 | 90.82 | 90.92 | -0.10 | 59.98 | 58.55 | 1.43 |
+  | POS | 4 | 90.78 | 90.77 | 0.01 | 60.13 | 58.67 | 1.46 |
+  | POS | 5 | 90.88 | 90.77 | 0.12 | 60.56 | 59.02 | 1.54 |
+
+  - The in-language NER gap is larger for yor, hau, wol and twi (2.94, 2.79, 2.06 and 3.24 in seeds 2 to 5) than for the 8 Bantu languages (1.04, 1.06, 1.74 and 1.09). These runs are all on T4s, so the L4 does not explain the difference seen in seed 1 on its own.
+  - twi NER varies most: full fine-tuning minus LoRA is +4.46, +4.25, +3.82, -1.42 and +4.46 for seeds 1 to 5. In seed 4, full fine-tuning's best epoch was 5. hau also changes sign once (-0.57 in seed 3).
+  - Best epoch 20, the last allowed: 2 NER runs of seed 2, 3 NER runs of seed 3, 3 NER runs and 1 POS run of seed 5, none of seed 4.
+- **Provisional look at Gate A, all data in-language** (`preregistration.md`, Section 7; final only after b2f and the tests). Room to improve is the mean gap over 12 languages and 5 seeds; it must exceed N = 1.96 x sqrt(2) x sigma of LoRA, and have a Holm-adjusted p below 0.05.
+  - NER: gap 1.88, sigma 0.72, N 2.01, so the second condition is narrowly not met. Seeds 2 to 5 only (all T4): 1.74 against 2.04. The gap is above 0 in all 12 languages.
+  - POS: gap 0.04, sigma 0.24, N 0.66, so it is not met.
+  - The rule was fixed before these runs and stays as it is.
+- **Not looked at on purpose:** zero-shot scores by source language in seeds 4 and 5. The pre-registration chooses sources on seeds 1-3 (dev) and tests them on seeds 4 and 5, so only the mean over all 132 pairs was computed.
+
 ## Next: batch b2f (written 25 Dec 2026, not run yet)
 
 `batches/b2f_seed1_t4.txt`, 12 runs on Kaggle's GPU T4 x2. The steps are in `run_b2f_guide.md`. [Estimate] 4 to 5 hours, from the T4 times of the 8 Bantu languages.
@@ -350,7 +393,7 @@ pre-registration, this mean alone picks the rate; ties go to the default, and te
   - The b2c scores had been seen when this was decided, and the entry says so.
 - **Push first:** Kaggle clones the branch, so the batch file must be on GitHub before the run.
 
-## Next: batches b3_seed2 to b3_seed5 (written 25 Dec 2026, not run yet)
+## Batches b3_seed2 to b3_seed5: the plan (written 25 Dec 2026; all four seeds done on 26 Dec)
 
 Seeds 2–5 of the all-data baselines at the chosen rates (`preregistration.md`, Section 11, item 3), on Kaggle's GPU T4 x2. The steps are in `run_b3_guide.md`.
 - **Runs:** 48 per seed, 192 in all: full fine-tuning and LoRA, NER and POS, 12 languages. Each run is tested on all 12 test sets, so it gives in-language and zero-shot scores.
