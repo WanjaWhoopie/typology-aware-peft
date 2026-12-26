@@ -1,0 +1,315 @@
+3 runs to do (0 already finished); arm lora_lr3e-04
+
+[1/3] ner__lora__lora_lr3e-04__kin__n100__sub1__seed1
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]Loading weights:  64%|██████▍   | 249/389 [00:00<00:00, 2452.30it/s]Loading weights: 100%|██████████| 389/389 [00:00<00:00, 2553.14it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: Davlan/afro-xlmr-large-76L
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.bias              | UNEXPECTED | 
+lm_head.layer_norm.weight | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+classifier.weight         | MISSING    | 
+classifier.bias           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+/usr/local/lib/python3.13/dist-packages/peft/import_utils.py:195: UserWarning: Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported. torchao support in PEFT is disabled; if you want to use a torchao-quantized model with PEFT, please upgrade torchao.
+  warnings.warn(
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 716.91it/s]
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/tmp/repo/bellah/src/train.py:200: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+    epoch  1  loss 1.946  dev f1 0.009
+    epoch  2  loss 1.900  dev f1 0.009
+    epoch  3  loss 1.614  dev f1 0.016
+    epoch  4  loss 1.487  dev f1 0.023
+    epoch  5  loss 0.652  dev f1 0.000
+    epoch  6  loss 0.625  dev f1 0.000
+    epoch  7  loss 0.577  dev f1 0.000
+    epoch  8  loss 0.711  dev f1 0.000
+    epoch  9  loss 0.676  dev f1 0.000
+    epoch 10  loss 0.137  dev f1 0.000
+    epoch 11  loss 0.356  dev f1 0.154
+    epoch 12  loss 0.578  dev f1 0.217
+    epoch 13  loss 0.036  dev f1 0.269
+    epoch 14  loss 0.306  dev f1 0.291
+    epoch 15  loss 0.453  dev f1 0.296
+    epoch 16  loss 0.158  dev f1 0.306
+    epoch 17  loss 0.144  dev f1 0.355
+    epoch 18  loss 0.009  dev f1 0.401
+    epoch 19  loss 0.077  dev f1 0.386
+    epoch 20  loss 0.096  dev f1 0.433
+    epoch 21  loss 0.062  dev f1 0.416
+    epoch 22  loss 0.007  dev f1 0.433
+    epoch 23  loss 0.021  dev f1 0.464
+    epoch 24  loss 0.012  dev f1 0.477
+    epoch 25  loss 0.038  dev f1 0.480
+    epoch 26  loss 0.023  dev f1 0.462
+    epoch 27  loss 0.131  dev f1 0.507
+    epoch 28  loss 0.016  dev f1 0.500
+    epoch 29  loss 0.032  dev f1 0.477
+    epoch 30  loss 0.012  dev f1 0.470
+    epoch 31  loss 0.027  dev f1 0.498
+    epoch 32  loss 0.017  dev f1 0.504
+    epoch 33  loss 0.011  dev f1 0.533
+    epoch 34  loss 0.009  dev f1 0.532
+    epoch 35  loss 0.012  dev f1 0.534
+    epoch 36  loss 0.065  dev f1 0.560
+    epoch 37  loss 0.033  dev f1 0.530
+    epoch 38  loss 0.013  dev f1 0.531
+    epoch 39  loss 0.015  dev f1 0.568
+    epoch 40  loss 0.023  dev f1 0.569
+    epoch 41  loss 0.035  dev f1 0.535
+    epoch 42  loss 0.017  dev f1 0.524
+    epoch 43  loss 0.004  dev f1 0.551
+    epoch 44  loss 0.029  dev f1 0.556
+    epoch 45  loss 0.013  dev f1 0.531
+    epoch 46  loss 0.014  dev f1 0.566
+    epoch 47  loss 0.003  dev f1 0.537
+    epoch 48  loss 0.007  dev f1 0.527
+    epoch 49  loss 0.005  dev f1 0.575
+    epoch 50  loss 0.004  dev f1 0.573
+    epoch 51  loss 0.063  dev f1 0.573
+    epoch 52  loss 0.069  dev f1 0.602
+    epoch 53  loss 0.005  dev f1 0.623
+    epoch 54  loss 0.000  dev f1 0.610
+    epoch 55  loss 0.005  dev f1 0.575
+    epoch 56  loss 0.003  dev f1 0.610
+    epoch 57  loss 0.002  dev f1 0.627
+    epoch 58  loss 0.001  dev f1 0.607
+    epoch 59  loss 0.006  dev f1 0.580
+    epoch 60  loss 0.029  dev f1 0.581
+    epoch 61  loss 0.004  dev f1 0.588
+    epoch 62  loss 0.002  dev f1 0.582
+    epoch 63  loss 0.001  dev f1 0.565
+    epoch 64  loss 0.006  dev f1 0.586
+    epoch 65  loss 0.002  dev f1 0.623
+    epoch 66  loss 0.004  dev f1 0.557
+    epoch 67  loss 0.004  dev f1 0.571
+    epoch 68  loss 0.010  dev f1 0.632
+    epoch 69  loss 0.003  dev f1 0.627
+    epoch 70  loss 0.034  dev f1 0.621
+    epoch 71  loss 0.001  dev f1 0.596
+    epoch 72  loss 0.001  dev f1 0.564
+    epoch 73  loss 0.037  dev f1 0.581
+    epoch 74  loss 0.024  dev f1 0.593
+    epoch 75  loss 0.002  dev f1 0.590
+    epoch 76  loss 0.002  dev f1 0.581
+    epoch 77  loss 0.002  dev f1 0.602
+    epoch 78  loss 0.004  dev f1 0.602
+    epoch 79  loss 0.000  dev f1 0.605
+    epoch 80  loss 0.002  dev f1 0.588
+    epoch 81  loss 0.013  dev f1 0.579
+    epoch 82  loss 0.003  dev f1 0.607
+    epoch 83  loss 0.002  dev f1 0.615
+    epoch 84  loss 0.001  dev f1 0.608
+    epoch 85  loss 0.024  dev f1 0.604
+    epoch 86  loss 0.088  dev f1 0.599
+    epoch 87  loss 0.003  dev f1 0.592
+    epoch 88  loss 0.001  dev f1 0.597
+    early stop: no dev improvement for 20 epochs
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+    test f1 on training language(s) 0.625; 192s; peak 4.6 GB; about 7 min left
+
+[2/3] ner__lora__lora_lr3e-04__kin__n100__sub2__seed1
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 256/389 [00:00<00:00, 2558.72it/s]Loading weights: 100%|██████████| 389/389 [00:00<00:00, 2573.33it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: Davlan/afro-xlmr-large-76L
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.bias              | UNEXPECTED | 
+lm_head.layer_norm.weight | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+classifier.weight         | MISSING    | 
+classifier.bias           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+    epoch  1  loss 2.314  dev f1 0.006
+    epoch  2  loss 1.873  dev f1 0.007
+    epoch  3  loss 1.600  dev f1 0.003
+    epoch  4  loss 1.514  dev f1 0.007
+    epoch  5  loss 0.836  dev f1 0.000
+    epoch  6  loss 0.997  dev f1 0.000
+    epoch  7  loss 0.566  dev f1 0.000
+    epoch  8  loss 0.661  dev f1 0.000
+    epoch  9  loss 0.245  dev f1 0.041
+    epoch 10  loss 0.550  dev f1 0.069
+    epoch 11  loss 0.223  dev f1 0.189
+    epoch 12  loss 0.693  dev f1 0.233
+    epoch 13  loss 0.253  dev f1 0.302
+    epoch 14  loss 0.220  dev f1 0.331
+    epoch 15  loss 0.089  dev f1 0.446
+    epoch 16  loss 0.062  dev f1 0.499
+    epoch 17  loss 0.101  dev f1 0.525
+    epoch 18  loss 0.084  dev f1 0.509
+    epoch 19  loss 0.074  dev f1 0.508
+    epoch 20  loss 0.021  dev f1 0.505
+    epoch 21  loss 0.091  dev f1 0.516
+    epoch 22  loss 0.063  dev f1 0.542
+    epoch 23  loss 0.053  dev f1 0.529
+    epoch 24  loss 0.036  dev f1 0.503
+    epoch 25  loss 0.001  dev f1 0.533
+    epoch 26  loss 0.028  dev f1 0.574
+    epoch 27  loss 0.070  dev f1 0.571
+    epoch 28  loss 0.018  dev f1 0.562
+    epoch 29  loss 0.005  dev f1 0.580
+    epoch 30  loss 0.057  dev f1 0.542
+    epoch 31  loss 0.005  dev f1 0.552
+    epoch 32  loss 0.000  dev f1 0.544
+    epoch 33  loss 0.019  dev f1 0.594
+    epoch 34  loss 0.011  dev f1 0.599
+    epoch 35  loss 0.019  dev f1 0.589
+    epoch 36  loss 0.045  dev f1 0.577
+    epoch 37  loss 0.005  dev f1 0.629
+    epoch 38  loss 0.014  dev f1 0.579
+    epoch 39  loss 0.006  dev f1 0.595
+    epoch 40  loss 0.036  dev f1 0.523
+    epoch 41  loss 0.016  dev f1 0.615
+    epoch 42  loss 0.009  dev f1 0.583
+    epoch 43  loss 0.024  dev f1 0.608
+    epoch 44  loss 0.003  dev f1 0.620
+    epoch 45  loss 0.001  dev f1 0.596
+    epoch 46  loss 0.004  dev f1 0.612
+    epoch 47  loss 0.002  dev f1 0.616
+    epoch 48  loss 0.020  dev f1 0.655
+    epoch 49  loss 0.028  dev f1 0.652
+    epoch 50  loss 0.002  dev f1 0.662
+    epoch 51  loss 0.006  dev f1 0.652
+    epoch 52  loss 0.118  dev f1 0.637
+    epoch 53  loss 0.002  dev f1 0.617
+    epoch 54  loss 0.001  dev f1 0.604
+    epoch 55  loss 0.005  dev f1 0.636
+    epoch 56  loss 0.001  dev f1 0.653
+    epoch 57  loss 0.008  dev f1 0.662
+    epoch 58  loss 0.067  dev f1 0.640
+    epoch 59  loss 0.004  dev f1 0.625
+    epoch 60  loss 0.009  dev f1 0.638
+    epoch 61  loss 0.004  dev f1 0.687
+    epoch 62  loss 0.001  dev f1 0.685
+    epoch 63  loss 0.002  dev f1 0.667
+    epoch 64  loss 0.012  dev f1 0.663
+    epoch 65  loss 0.018  dev f1 0.658
+    epoch 66  loss 0.027  dev f1 0.667
+    epoch 67  loss 0.005  dev f1 0.647
+    epoch 68  loss 0.001  dev f1 0.665
+    epoch 69  loss 0.001  dev f1 0.686
+    epoch 70  loss 0.004  dev f1 0.668
+    epoch 71  loss 0.009  dev f1 0.688
+    epoch 72  loss 0.001  dev f1 0.700
+    epoch 73  loss 0.012  dev f1 0.699
+    epoch 74  loss 0.002  dev f1 0.698
+    epoch 75  loss 0.002  dev f1 0.660
+    epoch 76  loss 0.005  dev f1 0.670
+    epoch 77  loss 0.000  dev f1 0.689
+    epoch 78  loss 0.001  dev f1 0.689
+    epoch 79  loss 0.004  dev f1 0.705
+    epoch 80  loss 0.002  dev f1 0.705
+    epoch 81  loss 0.006  dev f1 0.700
+    epoch 82  loss 0.001  dev f1 0.682
+    epoch 83  loss 0.005  dev f1 0.677
+    epoch 84  loss 0.001  dev f1 0.668
+    epoch 85  loss 0.001  dev f1 0.670
+    epoch 86  loss 0.001  dev f1 0.696
+    epoch 87  loss 0.003  dev f1 0.696
+    epoch 88  loss 0.001  dev f1 0.712
+    epoch 89  loss 0.002  dev f1 0.707
+    epoch 90  loss 0.004  dev f1 0.707
+    epoch 91  loss 0.012  dev f1 0.709
+    epoch 92  loss 0.000  dev f1 0.705
+    epoch 93  loss 0.002  dev f1 0.709
+    epoch 94  loss 0.005  dev f1 0.714
+    epoch 95  loss 0.005  dev f1 0.710
+    epoch 96  loss 0.025  dev f1 0.708
+    epoch 97  loss 0.002  dev f1 0.705
+    epoch 98  loss 0.003  dev f1 0.705
+    epoch 99  loss 0.005  dev f1 0.705
+    epoch 100  loss 0.002  dev f1 0.705
+    test f1 on training language(s) 0.680; 206s; peak 4.5 GB; about 4 min left
+
+[3/3] ner__lora__lora_lr3e-04__kin__n100__sub3__seed1
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]Loading weights:  59%|█████▉    | 230/389 [00:00<00:00, 2298.65it/s]Loading weights: 100%|██████████| 389/389 [00:00<00:00, 2506.45it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: Davlan/afro-xlmr-large-76L
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.bias              | UNEXPECTED | 
+lm_head.layer_norm.weight | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+classifier.weight         | MISSING    | 
+classifier.bias           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+    epoch  1  loss 2.061  dev f1 0.010
+    epoch  2  loss 1.998  dev f1 0.010
+    epoch  3  loss 1.658  dev f1 0.006
+    epoch  4  loss 1.172  dev f1 0.014
+    epoch  5  loss 0.763  dev f1 0.000
+    epoch  6  loss 1.132  dev f1 0.000
+    epoch  7  loss 0.487  dev f1 0.000
+    epoch  8  loss 0.593  dev f1 0.000
+    epoch  9  loss 0.179  dev f1 0.018
+    epoch 10  loss 0.584  dev f1 0.049
+    epoch 11  loss 0.044  dev f1 0.203
+    epoch 12  loss 0.257  dev f1 0.253
+    epoch 13  loss 0.212  dev f1 0.290
+    epoch 14  loss 0.128  dev f1 0.289
+    epoch 15  loss 0.376  dev f1 0.336
+    epoch 16  loss 0.081  dev f1 0.333
+    epoch 17  loss 0.085  dev f1 0.394
+    epoch 18  loss 0.106  dev f1 0.390
+    epoch 19  loss 0.064  dev f1 0.431
+    epoch 20  loss 0.033  dev f1 0.459
+    epoch 21  loss 0.077  dev f1 0.481
+    epoch 22  loss 0.062  dev f1 0.454
+    epoch 23  loss 0.040  dev f1 0.497
+    epoch 24  loss 0.065  dev f1 0.489
+    epoch 25  loss 0.037  dev f1 0.559
+    epoch 26  loss 0.016  dev f1 0.547
+    epoch 27  loss 0.033  dev f1 0.593
+    epoch 28  loss 0.019  dev f1 0.577
+    epoch 29  loss 0.019  dev f1 0.581
+    epoch 30  loss 0.001  dev f1 0.580
+    epoch 31  loss 0.036  dev f1 0.628
+    epoch 32  loss 0.020  dev f1 0.633
+    epoch 33  loss 0.035  dev f1 0.628
+    epoch 34  loss 0.024  dev f1 0.622
+    epoch 35  loss 0.010  dev f1 0.649
+    epoch 36  loss 0.005  dev f1 0.644
+    epoch 37  loss 0.015  dev f1 0.665
+    epoch 38  loss 0.071  dev f1 0.647
+    epoch 39  loss 0.031  dev f1 0.700
+    epoch 40  loss 0.033  dev f1 0.664
+    epoch 41  loss 0.040  dev f1 0.661
+    epoch 42  loss 0.085  dev f1 0.668
+    epoch 43  loss 0.020  dev f1 0.667
+    epoch 44  loss 0.011  dev f1 0.664
+    epoch 45  loss 0.004  dev f1 0.644
+    epoch 46  loss 0.002  dev f1 0.645
+    epoch 47  loss 0.014  dev f1 0.679
+    epoch 48  loss 0.000  dev f1 0.668
+    epoch 49  loss 0.001  dev f1 0.665
+    epoch 50  loss 0.002  dev f1 0.677
+    epoch 51  loss 0.003  dev f1 0.677
+    epoch 52  loss 0.020  dev f1 0.680
+    epoch 53  loss 0.009  dev f1 0.664
+    epoch 54  loss 0.004  dev f1 0.664
+    epoch 55  loss 0.005  dev f1 0.674
+    epoch 56  loss 0.009  dev f1 0.674
+    epoch 57  loss 0.004  dev f1 0.670
+    epoch 58  loss 0.001  dev f1 0.676
+    epoch 59  loss 0.002  dev f1 0.689
+    early stop: no dev improvement for 20 epochs
+    test f1 on training language(s) 0.649; 121s; peak 4.6 GB; about 0 min left
+
+Done. Results in /kaggle/working/bellah_results/s3_n100_ner
