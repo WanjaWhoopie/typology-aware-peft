@@ -1,0 +1,15 @@
+# RQ2, source language (27 Dec 2026): run on Kaggle's GPU T4 x2, with the private dataset of models attached.
+# Scores the 72 all-data LoRA models of seeds 1-3 on all 12 dev sets (preregistration.md, Section 11, item 8).
+# No training, and no test set is scored. The first two commands are repeated at the end in case one dies at
+# start-up; finished models are skipped.
+# [Estimate] under an hour on Kaggle's two T4s
+# 8 commands. Written by bellah/src/make_batches.py.
+
+python bellah/src/score_dev.py --task pos --runs_dir "/kaggle/input/**/rq2_adapters/pos" --seeds 1 --out {ROOT}/s4_dev_pos
+python bellah/src/score_dev.py --task pos --runs_dir "/kaggle/input/**/rq2_adapters/pos" --seeds 2 --out {ROOT}/s4_dev_pos
+python bellah/src/score_dev.py --task pos --runs_dir "/kaggle/input/**/rq2_adapters/pos" --seeds 3 --out {ROOT}/s4_dev_pos
+python bellah/src/score_dev.py --task ner --runs_dir "/kaggle/input/**/rq2_adapters/ner" --seeds 1 --out {ROOT}/s4_dev_ner
+python bellah/src/score_dev.py --task ner --runs_dir "/kaggle/input/**/rq2_adapters/ner" --seeds 2 --out {ROOT}/s4_dev_ner
+python bellah/src/score_dev.py --task ner --runs_dir "/kaggle/input/**/rq2_adapters/ner" --seeds 3 --out {ROOT}/s4_dev_ner
+python bellah/src/score_dev.py --task pos --runs_dir "/kaggle/input/**/rq2_adapters/pos" --seeds 1 --out {ROOT}/s4_dev_pos
+python bellah/src/score_dev.py --task pos --runs_dir "/kaggle/input/**/rq2_adapters/pos" --seeds 2 --out {ROOT}/s4_dev_pos

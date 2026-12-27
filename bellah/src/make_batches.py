@@ -10,6 +10,10 @@
                   12 languages, one Kaggle session per seed (Section 11, item 3). AdaLoRA's seeds come later
   b4_n100_seed1 .. 3  100 training sentences: full fine-tuning and LoRA, NER and POS, 12 languages, 3 subsets, one
                   Kaggle session per seed (Section 11, item 7: up to 100 epochs, patience 20)
+  b5_rq2_dev      RQ2, source: dev scores of the 72 all-data LoRA models of seeds 1-3 (Section 11, item 8). Kaggle T4s,
+                  with the models uploaded as a private dataset (rq2.py pack)
+  b6_place_*      RQ2, placement: six LoRA placements at equal budget, 12 languages, one batch per task and seed, all
+                  on Colab L4s (Section 11, item 8)
 
 b2e_lr_ner (the last two grid runs, swa LoRA) was copied by hand from b2b_lr_ner and is not written here.
 
@@ -73,6 +77,32 @@ def low_lines(seed):
     return first + lines[:-2] + first
 
 
+# RQ2, placement (Section 11, item 8): every arm has the LoRA budget of rank 8 on query and value in all layers
+PLACEMENTS = {"place_uniform": "--lora_r 8", "place_L1-8": "--lora_layers 1-8", "place_L9-16": "--lora_layers 9-16",
+              "place_L17-24": "--lora_layers 17-24", "place_attn": "--lora_targets attn", "place_ffn": "--lora_targets ffn"}
+
+
+def dev_lines():
+    """The first two commands are listed again at the end, as in seed_lines: finished models are skipped."""
+    lines = [f'python bellah/src/score_dev.py --task {task} --runs_dir "/kaggle/input/**/rq2_adapters/{task}" '
+             f"--seeds {seed} --out {{ROOT}}/s4_dev_{task}" for task in ("pos", "ner") for seed in (1, 2, 3)]
+    return lines + lines[:2]
+
+
+def place_lines(task, seed):
+    """One command per placement: it trains the 12 languages one after the other and tests each on all 12, so the
+    data is prepared once. Seeds 1-3 are then scored on the dev sets, which the choices are made on. One results
+    folder per seed. Subword predictions are not saved (about 1 GB); per-sentence counts and adapters are."""
+    out = f"{{ROOT}}/s4_place_{task}_seed{seed}"
+    lines = [f"{TRAIN} --task {task} --method lora --lr {CHOSEN[task, 'lora']} --tag {tag} {opts}"
+             f"{'' if tag == 'place_uniform' else ' --lora_budget_ref qv:all:8'} --train_langs {ALL} --eval_langs {ALL} "
+             f"--seeds {seed} --no_preds --out {out}" for tag, opts in PLACEMENTS.items()]
+    if seed <= 3:
+        lines.append(f"python bellah/src/score_dev.py --task {task} --runs_dir {out} --seeds {seed} "
+                     f"--out {{ROOT}}/s4_place_dev_{task}_seed{seed}")
+    return lines
+
+
 def write(name, header, lines, task=None, est=None):
     hours = sum(MINUTES[(task, l.split("--method ")[1].split()[0])] for l in lines) / 60 if task else None
     est = est or (f"# [Estimate] about {hours:.0f} T4-hours, so about {hours / 2:.1f} hours on Kaggle's two T4s"
@@ -125,6 +155,19 @@ def main():
             "# Up to 100 epochs with patience 20, because an epoch is only 7 steps here. Each command does 3 runs. The",
             "# first two commands are repeated at the end in case one dies at start-up; finished runs are skipped."],
             low_lines(seed), est="# [Estimate] 10 to 14 T4-hours, so 5 to 7 hours on Kaggle's two T4s")
+    write("b5_rq2_dev", [
+        "# RQ2, source language (27 Dec 2026): run on Kaggle's GPU T4 x2, with the private dataset of models attached.",
+        "# Scores the 72 all-data LoRA models of seeds 1-3 on all 12 dev sets (preregistration.md, Section 11, item 8).",
+        "# No training, and no test set is scored. The first two commands are repeated at the end in case one dies at",
+        "# start-up; finished models are skipped."], dev_lines())
+    for task, est in (("pos", "about 2.5 hours"), ("ner", "about 16 hours")):
+        for seed in (1, 2, 3, 4, 5):
+            write(f"b6_place_{task}_seed{seed}", [
+                f"# RQ2, LoRA placement, {task.upper()}, seed {seed} (27 Dec 2026): run on a Colab L4, and on no other GPU type.",
+                "# Six placements at equal budget x 12 training languages = 72 runs, each tested on all 12 languages",
+                "# (preregistration.md, Section 11, item 8)."
+                + (" The last command scores the 72 models on the dev sets." if seed <= 3 else "")],
+                place_lines(task, seed), est=f"# [Estimate] {est} on one L4")
 
 
 if __name__ == "__main__":

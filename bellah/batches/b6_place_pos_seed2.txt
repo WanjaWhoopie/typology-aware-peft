@@ -1,0 +1,13 @@
+# RQ2, LoRA placement, POS, seed 2 (27 Dec 2026): run on a Colab L4, and on no other GPU type.
+# Six placements at equal budget x 12 training languages = 72 runs, each tested on all 12 languages
+# (preregistration.md, Section 11, item 8). The last command scores the 72 models on the dev sets.
+# [Estimate] about 2.5 hours on one L4
+# 7 commands. Written by bellah/src/make_batches.py.
+
+python bellah/src/train.py --task pos --method lora --lr 1e-03 --tag place_uniform --lora_r 8 --train_langs zul xho sna nya tsn kin lug swa yor hau wol twi --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 2 --no_preds --out {ROOT}/s4_place_pos_seed2
+python bellah/src/train.py --task pos --method lora --lr 1e-03 --tag place_L1-8 --lora_layers 1-8 --lora_budget_ref qv:all:8 --train_langs zul xho sna nya tsn kin lug swa yor hau wol twi --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 2 --no_preds --out {ROOT}/s4_place_pos_seed2
+python bellah/src/train.py --task pos --method lora --lr 1e-03 --tag place_L9-16 --lora_layers 9-16 --lora_budget_ref qv:all:8 --train_langs zul xho sna nya tsn kin lug swa yor hau wol twi --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 2 --no_preds --out {ROOT}/s4_place_pos_seed2
+python bellah/src/train.py --task pos --method lora --lr 1e-03 --tag place_L17-24 --lora_layers 17-24 --lora_budget_ref qv:all:8 --train_langs zul xho sna nya tsn kin lug swa yor hau wol twi --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 2 --no_preds --out {ROOT}/s4_place_pos_seed2
+python bellah/src/train.py --task pos --method lora --lr 1e-03 --tag place_attn --lora_targets attn --lora_budget_ref qv:all:8 --train_langs zul xho sna nya tsn kin lug swa yor hau wol twi --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 2 --no_preds --out {ROOT}/s4_place_pos_seed2
+python bellah/src/train.py --task pos --method lora --lr 1e-03 --tag place_ffn --lora_targets ffn --lora_budget_ref qv:all:8 --train_langs zul xho sna nya tsn kin lug swa yor hau wol twi --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 2 --no_preds --out {ROOT}/s4_place_pos_seed2
+python bellah/src/score_dev.py --task pos --runs_dir {ROOT}/s4_place_pos_seed2 --seeds 2 --out {ROOT}/s4_place_dev_pos_seed2

@@ -15,6 +15,8 @@ left as they are and used by path, not copied.
 | `src/peft_setup.py` | LoRA/AdaLoRA set-ups: explicit module lists per layer band and group, equal-budget ranks |
 | `src/masakhane_data.py` | MasakhaNER 2.0 and MasakhaPOS for 20 languages, at fixed commits, checked against `data_manifest.json` |
 | `src/stats.py` | Run-level statistics: noise floor, paired permutation and Wilcoxon tests, hierarchical bootstrap, Holm; `corr` for the within-Bantu Spearman test |
+| `src/score_dev.py` | RQ2: scores saved LoRA models on the dev sets of all 12 languages; checks each against its logged dev score; never scores a test set |
+| `src/rq2.py` | RQ2 / Gate B: packs the models for Kaggle, makes every choice and prediction from dev scores, and tests them on seeds 4 and 5 once the choices are committed |
 | `src/exposure.py` | Pretraining exposure: masked-LM pseudo-perplexity on the 204 parallel SIB-200 sentences, for any sample language (reuses `src/pseudo_perplexity.py`) |
 | `src/make_batches.py` | Writes the Step 3 batch files in `batches/` from the pre-registration |
 | `src/run_batch.py` | Runs a batch file on the GPUs of one machine (one job per GPU); lists unfinished commands; merges downloaded sessions |
@@ -24,6 +26,8 @@ left as they are and used by path, not copied.
 | `notebooks/kaggle_smoke.ipynb` | Step 2 smoke test on a Kaggle GPU |
 | `notebooks/kaggle_batch.ipynb` | Step 3 on Kaggle: runs one batch file on both T4s and zips the results |
 | `notebooks/colab_batch.ipynb` | Step 3 on Colab: runs one batch file on one GPU, keeps results on Google Drive so a second Run all skips finished runs, and zips them |
+| `notebooks/colab_placement.ipynb` | RQ2 on Colab: runs the placement batches on an L4, one Drive folder and one zip per batch |
+| `run_placement_guide.md` | Who runs which placement batch on Colab, and how |
 
 ## Reused from the first round, by import or by path
 
@@ -458,3 +462,18 @@ Seeds 2–5 of the all-data baselines at the chosen rates (`preregistration.md`,
   - All 50 commands of seed 1 ran through `train.py` with a tiny stand-in model (LoRA itself was replaced by a stand-in too): 144 distinct runs, 100 training and 100 dev sentences each, and the two repeated commands were skipped. Seeds 2 and 3 are the same commands with another seed.
   - A full fine-tuning run frees its weights and optimizer before the next one starts, so three runs per command fit on a T4.
   - Every NER sample has at least 5 examples of each entity type, and no training sentence is in its dev sample.
+
+## RQ2 (27 Dec 2026; prepared, nothing run on a GPU yet)
+
+- **Rules:** `preregistration.md`, Section 7 (Gate B) and Section 11, item 8, written before any RQ2 score was computed or opened. Zero-shot is the only regime that passed Gate A, so both parts are judged there.
+- **Source language (4b), first stage:**
+  1. `rq2.py pack` collects the 72 all-data LoRA models of seeds 1–3 (214 MB zip). They go to Kaggle as a **private** dataset.
+  2. Batch `b5_rq2_dev` on Kaggle's T4s scores them on all 12 dev sets (under an hour [Estimate]). Results go to `s4_dev_ner` and `s4_dev_pos`.
+  3. `rq2.py choose --part source`, then commit `results/s4_rq2/source_choices.json`.
+  4. `rq2.py test --part source` opens seeds 4 and 5 by source language.
+- **Placement (4a):** batches `b6_place_{pos,ner}_seed1` to `5` on Colab L4s, 72 runs each (`run_placement_guide.md`). About 2.5 h per POS seed and 16 h per NER seed [Estimate]. Results go to one folder per task and seed, `s4_place_*` and `s4_place_dev_*`, then `rq2.py choose` and `test` with `--part placement`.
+- **Checked on 27 Dec without a GPU:**
+  - The seed 1 placement batch of each task ran from start to end through `run_batch.py` with a tiny 24-layer model, 12 sentences per split and a stand-in for the peft library: 72 runs trained, 864 test scores and 864 dev scores per task. The ranks were 8, 24, 24, 24, 4 and 3 at equal budget (feed-forward 6% lower).
+  - `score_dev.py` repeated the logged dev score of all 144 test models exactly, and flagged a model whose weights had been changed.
+  - On 8 invented data sets (4 per part, both tasks), `rq2.py` gave the same choices, predictions, limits and verdicts as a separately written version. It refused to open test scores before the choices were committed and after they were edited.
+  - **Not checked:** the real peft library and the real model, which can't run on the laptop. The dev-score check covers this on the first model.
