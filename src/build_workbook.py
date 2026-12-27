@@ -640,6 +640,82 @@ def s3_runs_sheet(wb):
     ws.freeze_panes = "A4"
 
 
+def s4_placement_dir(task):
+    """Folder holding s4_place_dev_<task>_seed* (dev scores) and s4_place_<task>_seed*/runs.jsonl: bellah/results once
+    pushed; until then the folder named by the PLACEMENT_DIR environment variable (unpacked Colab zips)."""
+    import os
+    for d in (B, Path(os.environ.get("PLACEMENT_DIR", "-"))):
+        if list(d.glob(f"s4_place_dev_{task}_seed*")):
+            return d
+    return None
+
+
+def s4_placement_sheet(wb, task):
+    """RQ2 Step 4a, LoRA placement: DEV scores of seeds 1-3 only. The test scores of seeds 4-5 are opened by
+    rq2.py test after the choices file is committed (preregistration item 8), so they are not read here."""
+    import sys as _sys
+    d = s4_placement_dir(task)
+    if d is None:
+        return
+    _sys.path.insert(0, str(Path("bellah/src").resolve()))
+    import rq2
+    name, metric = S3_TASKS[task]
+    ws = wb.create_sheet(f"S4 Placement {name} (dev)")
+    runs = [x for f in sorted(d.glob(f"s4_place_dev_{task}_seed*")) for x in read(f / "runs.jsonl")]
+    bad = [x["run_id"] for x in runs if x["own_dev_ok"] is not True]
+    rows = [x for f in sorted(d.glob(f"s4_place_dev_{task}_seed*")) for x in read(f / "results.jsonl")
+            if x["split"] == "dev" and x["seed"] in rq2.DEV_SEEDS and x["tag"] in rq2.PLACEMENTS]
+    sc = rq2.score_table("placement", rows, rq2.DEV_SEEDS)
+    need = len(rq2.PLACEMENTS) * 12 * 11 * len(rq2.DEV_SEEDS)
+    m = rq2.matrix("placement", sc, rq2.DEV_SEEDS)
+    c = rq2.choose_task("placement", task, sc) if len(sc) == need else None
+    short = [p.replace("place_", "") for p in rq2.PLACEMENTS]
+    out = []
+    for i, t in enumerate(rq2.L):
+        row = list(m[i])
+        x = c["languages"][t] if c else {}
+        pr = x.get("predicted", {})
+        out.append([t, "non-Bantu" if t in S3_NONBANTU else ("Setswana" if t == "tsn" else "Bantu attached")] + row
+                   + [x.get("own_best", "").replace("place_", ""), max(row) - row[0],
+                      pr.get("typology", "").replace("place_", ""), pr.get("family", "").replace("place_", ""),
+                      pr.get("overall", "").replace("place_", "")])
+    mean = list(np.mean(m, axis=0))
+    out.append(["mean", ""] + mean + ["", max(mean) - mean[0], "", "", ""])
+    bold = {(i, 2 + int(np.argmax(m[i]))) for i in range(len(rq2.L))}
+    r = table(ws, 1, ["target", "group"] + short + ["own best", "best minus uniform", "predicted: typology",
+                                                              "family", "overall best"], out,
+                        [None, None] + ["0.00"] * 6 + [None, "+0.00;-0.00"],
+                        title=f"{name}, RQ2 Step 4a (LoRA placement): zero-shot DEV {metric}, mean of seeds 1-3",
+                        note="Each cell: the target's dev score averaged over the 11 models trained on the other languages, "
+                             "seeds 1-3, NVIDIA L4 (Colab). All placements have the same LoRA budget (feed-forward 6% fewer). "
+                             "Choices and predictions by bellah/src/rq2.py (choose_task) from dev only. Test scores of seeds "
+                             "4-5 are deliberately not shown: they are opened by rq2.py test after the choices file is "
+                             f"committed. Overall ranking on dev: {' > '.join(s.replace('place_', '') for s in c['overall_ranking']) if c else 'incomplete'}. "
+                             f"Models failing the own-dev check: {len(bad)}. Bold: each target's best placement.",
+                        bold=bold)
+    # per-seed means over targets, to show how stable the ranking is
+    seed_rows = [[k] + [np.mean([sc[p, s, t, k] for t in rq2.L for s in rq2.L if s != t]) for p in rq2.PLACEMENTS]
+                 for k in rq2.DEV_SEEDS]
+    r = table(ws, r, ["seed"] + short, seed_rows, ["0"] + ["0.00"] * 6,
+              title="Mean zero-shot dev score per seed (all 132 source-target pairs)",
+              bold={(i, 1 + int(np.argmax(x[1:]))) for i, x in enumerate(seed_rows)})
+    # training runs of all 5 seeds: settings and in-language dev only
+    tr = []
+    for f in sorted(d.glob(f"s4_place_{task}_seed*")):
+        for x in read(f / "runs.jsonl"):
+            tr.append([x["seed"], x["tag"].replace("place_", ""), x["src"], x.get("lora_r"), x.get("lora_targets"),
+                       x.get("lora_layers"), x["n_trainable"], x["best_dev"] * 100, x["best_epoch"], x["epochs_run"],
+                       x["seconds"] / 60, x["gpu"], x["git_commit"][:7], "yes" if x["collapsed"] else ""])
+    table(ws, r, ["seed", "placement", "source", "LoRA rank", "targets", "layers", "trainable params",
+                  "own dev score %", "best epoch", "epochs run", "minutes", "GPU", "commit", "collapsed"], tr,
+          ["0", None, None, "0", None, None, "#,##0", "0.00", "0", "0", "0.0"],
+          title=f"Every placement training run, seeds 1-5 ({len(tr)} runs)",
+          note="Source: s4_place_" + task + "_seed*/runs.jsonl. In-language dev only. Bold: collapsed runs.",
+          bold={(i, j) for i, x in enumerate(tr) if x[-1] for j in range(len(x))})
+    style_sheet(ws, {1: 10})
+    ws.freeze_panes = "C4"
+
+
 def step3_sheets(wb):
     s3_languages_sheet(wb)
     s3_lr_sheet(wb)
@@ -649,6 +725,8 @@ def step3_sheets(wb):
     s3_n100_sheet(wb)
     s3_t4_sheet(wb)
     s3_runs_sheet(wb)
+    for task in S3_TASKS:
+        s4_placement_sheet(wb, task)
 
 
 def main():
@@ -671,7 +749,8 @@ def main():
             ["S3 Transfer POS", "Step 3: 12x12 zero-shot POS matrices, LoRA and full, mean of 5 seeds"],
             ["S3 100 sentences", "Step 3: full vs LoRA with 100 training sentences, 3 seeds x 3 subsets"],
             ["S3 T4 repeats", "Step 3: NER seed 1 of yor/hau/wol/twi, L4 grid runs vs T4 repeats (b2f)"],
-            ["S3 Runs", "Step 3: every training run, settings, GPU, commit"]]
+            ["S3 Runs", "Step 3: every training run, settings, GPU, commit"],
+            ["S4 Placement POS (dev)", "Step 4a: LoRA placement, zero-shot dev scores of seeds 1-3, choices; no test yet"]]
     r = table(ws, 1, ["tab", "contents"], tabs, title="Typology-aware PEFT: results workbook",
               note=f"Built {date.today().isoformat()} by src/build_workbook.py from the files in results/. "
                    "Generated: rebuild instead of editing. Interpretation lives in the .md files.")
