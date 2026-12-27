@@ -279,3 +279,52 @@ Once agreed, this file is committed and every later change is dated here.
    - **Noise floor:** sigma is taken over seeds within one language and one subset. Another subset is another setting, not a rerun, and the comparisons are paired by subset. `stats.py noise` pooled the subsets before; results with one subset do not change.
    - **Methods:** full fine-tuning and LoRA, which Gate A needs. AdaLoRA follows only if the regime passes, and its budget schedule (8 epochs, here 56 steps) must be set again first.
    - **Known before this was written:** the first-round pilot scores at 100 sentences, and the all-data results of seeds 1 to 5. No 100-sentence run existed for the current languages, learning rates and LoRA rank together.
+
+**27 December 2026, before any score of RQ2 was computed or opened** (approved by Bellah the same day; the supervisor has not yet been asked):
+
+8. **RQ2, Step 4: order, options and rules.**
+
+   **Why now:** Gate A passed only in the zero-shot regime (both tasks). It failed in-language, with all data and with 100 sentences. Both parts of Step 4 are therefore judged on zero-shot transfer.
+
+   **Known before this was written:** the zero-shot means over all 132 pairs, for each method and seed, and the noise values below. No zero-shot score had been compared by source language for seeds 4 and 5, and no model had been scored on another language's dev set.
+
+   **Per task:** each part passes or fails separately for NER and for POS. Step 5 runs only for a task and part that passed.
+
+   **4b, source language, first stage: the 11 single sources.** No new training: the models are the all-data LoRA runs of Step 3.
+   - **Dev scores:** the 72 LoRA models of seeds 1–3 are scored on all 12 dev sets with `bellah/src/score_dev.py`. Each model's score on its own dev set must repeat the one logged in training to within 0.1 points. If it does not, nothing is used until the cause is found.
+   - **A language is never its own source.** The overall-best source is the one with the highest mean dev score after subtracting each target's mean over its 11 sources, because each source is scored on a different set of 11 targets. Where the overall-best source is the target itself, the runner-up is used.
+   - **Held-out language:** its dev scores are not used in any prediction for it, and it cannot be predicted as its own source. Each other language's choice is its best source on dev, leaving out itself and the held-out language.
+   - **Typology rule:** as in Section 7, over four features: prefixing, noun class or gender, type-token ratio and prefixed names. Morphemes per word is left out, because it was not computed. Numbers are divided by their range over the 12 languages. A feature missing for one of two languages is skipped.
+   - **Values filled in:** Kinyarwanda is in neither database and chiChewa has no value for prefixing. Compared on two or three features only, Kinyarwanda looked close to almost every language. They are set as follows; the Step 1 tables and Gate 0 are not changed.
+
+     | Language | Feature | Value | Source |
+     |---|---|---|---|
+     | Kinyarwanda | Prefixing | prefixing | Lee-Kleinberg (n.d.), *The Kinyarwanda -iz- Morpheme*, honors thesis, Swarthmore College, p. 5: negation, subject, tense and object come before the verb root |
+     | Kinyarwanda | Noun class or gender | noun classes | The same thesis, p. 6: 16 noun classes marked by prefixes |
+     | chiChewa | Prefixing | prefixing | Mchombo (2004), *The Syntax of Chichewa*, Cambridge University Press, Sections 1.2–1.4: noun-class prefixes; negation, subject, tense and object markers are added before the verb stem (he calls them proclitics) |
+
+   - **Noise limit for the per-language advantage (N / √2):** 2.94 points for NER and 3.43 for POS, from N = 4.16 and 4.85 of the zero-shot regime.
+   - **Freeze:** the choices and predictions are written to `bellah/results/s4_rq2/source_choices.json` from dev scores alone, and committed. `bellah/src/rq2.py test` opens the scores of seeds 4 and 5 by source only if that file is committed and unchanged.
+
+   **4b, second stage: pooled sources, only for a task that passes the first stage.**
+   - **Same amount of data as one source:** 517 sentences from each of the other 11 languages for NER and 69 for POS (the mean training size divided by 11), with 74 and 14 dev sentences each. Pooling all data would take about 11 times as long.
+   - Pooling is then added as a twelfth option and both conditions of Gate B are checked again. 4b passes only if both stages pass. This is stricter than the original rule.
+   - If the first stage fails, 4b is closed. Pooled runs are then reported only if there is compute, and as a comparison, not as part of the gate.
+
+   **Reported next to Gate B, not part of it:**
+   - The typology rule against the family rule and against the overall-best rule: exact sign-flip test over the 12 held-out languages, Holm over the two comparisons of a task, and the number of languages won, tied and lost.
+   - **Wording:** "typology predicts the source better than family" only if that test gives an adjusted p < 0.05. Otherwise the paper says that it scored higher, or did not. The gate only decides whether to go on to Step 5: in a simulation with invented scores and no typology effect it was passed by chance in up to 19% of cases, and with a real typology effect it was passed in 52% to 81%.
+   - Rules that name a source directly: the typologically nearest language; the mean over the languages of the same family group; the mean over all 11 sources; and for NER, the language with the highest entity overlap.
+   - The covariate rule of Section 7.
+
+   **4a, placement:**
+   - **Options:** the six of Section 7. Uniform LoRA is rank 8 on query and value in all 24 layers. The three layer bands use rank 24, attention only rank 4 and feed-forward only rank 3. The feed-forward option has 6% fewer LoRA weights, the nearest whole rank.
+   - **Learning rates:** those of uniform LoRA (3e-4 NER, 1e-3 POS). They are not tuned per option, which is stated as a limitation.
+   - **Score of an option for a target language:** the mean over the 11 models trained on the other languages. In-language scores are reported, but they decide nothing.
+   - **Choice and test:** as in Section 7, on dev with seeds 1–3 and on test with seeds 4 and 5.
+   - **Held-out language:** its dev scores are not used in any prediction for it, and models trained on it are left out of the other languages' means.
+   - **Noise limit:** N = 1.96 x √2 x σ, where σ is the spread over the 5 seeds of that same mean, for uniform LoRA on the same GPU type. On the T4 runs, N / √2 is 0.92 for NER and 1.16 for POS.
+   - **Machine:** all placement runs, uniform LoRA included, run on one GPU type (NVIDIA L4 on Google Colab). No placement run is compared with a T4 run, because repeating LoRA runs on the other machine moved scores by up to 1.3 points.
+   - **Order:** POS first, then NER one seed at a time. The gate is computed for a task only when all 5 seeds are complete. An incomplete task is reported as not tested.
+   - **Not saved:** subword predictions, because of their size (about 1 GB). Per-sentence counts and the adapters are kept.
+   - **Attachment within Bantu:** the correlation of Section 7 uses the same option scores.
