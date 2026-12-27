@@ -1,0 +1,264 @@
+3 runs to do (0 already finished); arm full_lr2e-05
+
+[1/3] pos__full__full_lr2e-05__xho__n100__sub1__seed2
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]Loading weights:  64%|██████▍   | 248/389 [00:00<00:00, 2444.66it/s]Loading weights: 100%|██████████| 389/389 [00:00<00:00, 2514.41it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: Davlan/afro-xlmr-large-76L
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.layer_norm.weight | UNEXPECTED | 
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+lm_head.bias              | UNEXPECTED | 
+classifier.bias           | MISSING    | 
+classifier.weight         | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 988.79it/s]
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/tmp/repo/bellah/src/train.py:200: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+    epoch  1  loss 2.984  dev acc 0.086
+    epoch  2  loss 2.668  dev acc 0.178
+    epoch  3  loss 2.221  dev acc 0.422
+    epoch  4  loss 1.811  dev acc 0.524
+    epoch  5  loss 1.583  dev acc 0.587
+    epoch  6  loss 1.281  dev acc 0.663
+    epoch  7  loss 0.873  dev acc 0.723
+    epoch  8  loss 0.618  dev acc 0.746
+    epoch  9  loss 0.403  dev acc 0.781
+    epoch 10  loss 0.562  dev acc 0.803
+    epoch 11  loss 0.321  dev acc 0.819
+    epoch 12  loss 0.334  dev acc 0.829
+    epoch 13  loss 0.266  dev acc 0.831
+    epoch 14  loss 0.244  dev acc 0.826
+    epoch 15  loss 0.200  dev acc 0.833
+    epoch 16  loss 0.123  dev acc 0.832
+    epoch 17  loss 0.093  dev acc 0.840
+    epoch 18  loss 0.104  dev acc 0.827
+    epoch 19  loss 0.056  dev acc 0.837
+    epoch 20  loss 0.029  dev acc 0.833
+    epoch 21  loss 0.013  dev acc 0.838
+    epoch 22  loss 0.088  dev acc 0.832
+    epoch 23  loss 0.016  dev acc 0.840
+    epoch 24  loss 0.008  dev acc 0.842
+    epoch 25  loss 0.111  dev acc 0.838
+    epoch 26  loss 0.027  dev acc 0.841
+    epoch 27  loss 0.003  dev acc 0.842
+    epoch 28  loss 0.092  dev acc 0.838
+    epoch 29  loss 0.014  dev acc 0.838
+    epoch 30  loss 0.003  dev acc 0.837
+    epoch 31  loss 0.003  dev acc 0.842
+    epoch 32  loss 0.003  dev acc 0.843
+    epoch 33  loss 0.002  dev acc 0.840
+    epoch 34  loss 0.001  dev acc 0.844
+    epoch 35  loss 0.001  dev acc 0.845
+    epoch 36  loss 0.002  dev acc 0.842
+    epoch 37  loss 0.002  dev acc 0.843
+    epoch 38  loss 0.002  dev acc 0.847
+    epoch 39  loss 0.160  dev acc 0.842
+    epoch 40  loss 0.001  dev acc 0.845
+    epoch 41  loss 0.002  dev acc 0.843
+    epoch 42  loss 0.001  dev acc 0.843
+    epoch 43  loss 0.003  dev acc 0.844
+    epoch 44  loss 0.001  dev acc 0.845
+    epoch 45  loss 0.001  dev acc 0.844
+    epoch 46  loss 0.001  dev acc 0.846
+    epoch 47  loss 0.001  dev acc 0.849
+    epoch 48  loss 0.001  dev acc 0.844
+    epoch 49  loss 0.001  dev acc 0.842
+    epoch 50  loss 0.001  dev acc 0.844
+    epoch 51  loss 0.002  dev acc 0.844
+    epoch 52  loss 0.002  dev acc 0.845
+    epoch 53  loss 0.001  dev acc 0.846
+    epoch 54  loss 0.001  dev acc 0.845
+    epoch 55  loss 0.001  dev acc 0.842
+    epoch 56  loss 0.003  dev acc 0.844
+    epoch 57  loss 0.000  dev acc 0.845
+    epoch 58  loss 0.006  dev acc 0.843
+    epoch 59  loss 0.001  dev acc 0.846
+    epoch 60  loss 0.000  dev acc 0.844
+    epoch 61  loss 0.000  dev acc 0.844
+    epoch 62  loss 0.000  dev acc 0.845
+    epoch 63  loss 0.004  dev acc 0.845
+    epoch 64  loss 0.000  dev acc 0.846
+    epoch 65  loss 0.001  dev acc 0.848
+    epoch 66  loss 0.001  dev acc 0.847
+    epoch 67  loss 0.000  dev acc 0.845
+    early stop: no dev improvement for 20 epochs
+    test acc on training language(s) 0.855; 276s; peak 11.3 GB; about 9 min left
+
+[2/3] pos__full__full_lr2e-05__xho__n100__sub2__seed2
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]Loading weights:  63%|██████▎   | 247/389 [00:00<00:00, 2462.83it/s]Loading weights: 100%|██████████| 389/389 [00:00<00:00, 2431.91it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: Davlan/afro-xlmr-large-76L
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.layer_norm.weight | UNEXPECTED | 
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+lm_head.bias              | UNEXPECTED | 
+classifier.bias           | MISSING    | 
+classifier.weight         | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+    epoch  1  loss 3.092  dev acc 0.085
+    epoch  2  loss 2.674  dev acc 0.179
+    epoch  3  loss 2.274  dev acc 0.436
+    epoch  4  loss 1.998  dev acc 0.535
+    epoch  5  loss 1.440  dev acc 0.593
+    epoch  6  loss 1.126  dev acc 0.692
+    epoch  7  loss 0.891  dev acc 0.726
+    epoch  8  loss 0.605  dev acc 0.757
+    epoch  9  loss 0.751  dev acc 0.795
+    epoch 10  loss 0.343  dev acc 0.820
+    epoch 11  loss 0.375  dev acc 0.829
+    epoch 12  loss 0.253  dev acc 0.833
+    epoch 13  loss 0.280  dev acc 0.836
+    epoch 14  loss 0.204  dev acc 0.840
+    epoch 15  loss 0.237  dev acc 0.835
+    epoch 16  loss 0.105  dev acc 0.831
+    epoch 17  loss 0.126  dev acc 0.837
+    epoch 18  loss 0.057  dev acc 0.834
+    epoch 19  loss 0.034  dev acc 0.840
+    epoch 20  loss 0.060  dev acc 0.842
+    epoch 21  loss 0.082  dev acc 0.845
+    epoch 22  loss 0.026  dev acc 0.844
+    epoch 23  loss 0.016  dev acc 0.845
+    epoch 24  loss 0.020  dev acc 0.835
+    epoch 25  loss 0.029  dev acc 0.846
+    epoch 26  loss 0.018  dev acc 0.841
+    epoch 27  loss 0.006  dev acc 0.845
+    epoch 28  loss 0.009  dev acc 0.844
+    epoch 29  loss 0.003  dev acc 0.842
+    epoch 30  loss 0.007  dev acc 0.842
+    epoch 31  loss 0.003  dev acc 0.844
+    epoch 32  loss 0.003  dev acc 0.838
+    epoch 33  loss 0.002  dev acc 0.843
+    epoch 34  loss 0.003  dev acc 0.846
+    epoch 35  loss 0.008  dev acc 0.847
+    epoch 36  loss 0.002  dev acc 0.843
+    epoch 37  loss 0.002  dev acc 0.845
+    epoch 38  loss 0.001  dev acc 0.848
+    epoch 39  loss 0.001  dev acc 0.849
+    epoch 40  loss 0.001  dev acc 0.847
+    epoch 41  loss 0.002  dev acc 0.846
+    epoch 42  loss 0.001  dev acc 0.846
+    epoch 43  loss 0.001  dev acc 0.846
+    epoch 44  loss 0.002  dev acc 0.847
+    epoch 45  loss 0.000  dev acc 0.847
+    epoch 46  loss 0.003  dev acc 0.847
+    epoch 47  loss 0.001  dev acc 0.846
+    epoch 48  loss 0.002  dev acc 0.846
+    epoch 49  loss 0.003  dev acc 0.844
+    epoch 50  loss 0.001  dev acc 0.844
+    epoch 51  loss 0.001  dev acc 0.846
+    epoch 52  loss 0.001  dev acc 0.842
+    epoch 53  loss 0.001  dev acc 0.840
+    epoch 54  loss 0.001  dev acc 0.838
+    epoch 55  loss 0.001  dev acc 0.840
+    epoch 56  loss 0.000  dev acc 0.840
+    epoch 57  loss 0.001  dev acc 0.840
+    epoch 58  loss 0.000  dev acc 0.844
+    epoch 59  loss 0.001  dev acc 0.844
+    early stop: no dev improvement for 20 epochs
+    test acc on training language(s) 0.859; 242s; peak 11.3 GB; about 4 min left
+
+[3/3] pos__full__full_lr2e-05__xho__n100__sub3__seed2
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]Loading weights:  63%|██████▎   | 247/389 [00:00<00:00, 2465.80it/s]Loading weights: 100%|██████████| 389/389 [00:00<00:00, 2578.25it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: Davlan/afro-xlmr-large-76L
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.layer_norm.weight | UNEXPECTED | 
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+lm_head.bias              | UNEXPECTED | 
+classifier.bias           | MISSING    | 
+classifier.weight         | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+    epoch  1  loss 3.039  dev acc 0.092
+    epoch  2  loss 2.796  dev acc 0.162
+    epoch  3  loss 2.302  dev acc 0.415
+    epoch  4  loss 1.797  dev acc 0.534
+    epoch  5  loss 1.478  dev acc 0.618
+    epoch  6  loss 1.297  dev acc 0.712
+    epoch  7  loss 1.210  dev acc 0.748
+    epoch  8  loss 0.823  dev acc 0.777
+    epoch  9  loss 0.594  dev acc 0.810
+    epoch 10  loss 0.514  dev acc 0.824
+    epoch 11  loss 0.436  dev acc 0.840
+    epoch 12  loss 0.197  dev acc 0.847
+    epoch 13  loss 0.245  dev acc 0.854
+    epoch 14  loss 0.140  dev acc 0.854
+    epoch 15  loss 0.094  dev acc 0.854
+    epoch 16  loss 0.085  dev acc 0.853
+    epoch 17  loss 0.111  dev acc 0.855
+    epoch 18  loss 0.066  dev acc 0.854
+    epoch 19  loss 0.114  dev acc 0.861
+    epoch 20  loss 0.016  dev acc 0.862
+    epoch 21  loss 0.037  dev acc 0.862
+    epoch 22  loss 0.019  dev acc 0.865
+    epoch 23  loss 0.008  dev acc 0.862
+    epoch 24  loss 0.042  dev acc 0.859
+    epoch 25  loss 0.006  dev acc 0.859
+    epoch 26  loss 0.009  dev acc 0.857
+    epoch 27  loss 0.006  dev acc 0.859
+    epoch 28  loss 0.011  dev acc 0.863
+    epoch 29  loss 0.004  dev acc 0.857
+    epoch 30  loss 0.128  dev acc 0.859
+    epoch 31  loss 0.086  dev acc 0.866
+    epoch 32  loss 0.002  dev acc 0.860
+    epoch 33  loss 0.003  dev acc 0.858
+    epoch 34  loss 0.058  dev acc 0.858
+    epoch 35  loss 0.002  dev acc 0.858
+    epoch 36  loss 0.002  dev acc 0.858
+    epoch 37  loss 0.001  dev acc 0.861
+    epoch 38  loss 0.002  dev acc 0.860
+    epoch 39  loss 0.001  dev acc 0.860
+    epoch 40  loss 0.022  dev acc 0.862
+    epoch 41  loss 0.002  dev acc 0.862
+    epoch 42  loss 0.001  dev acc 0.858
+    epoch 43  loss 0.001  dev acc 0.857
+    epoch 44  loss 0.007  dev acc 0.863
+    epoch 45  loss 0.005  dev acc 0.864
+    epoch 46  loss 0.002  dev acc 0.864
+    epoch 47  loss 0.002  dev acc 0.865
+    epoch 48  loss 0.002  dev acc 0.865
+    epoch 49  loss 0.001  dev acc 0.866
+    epoch 50  loss 0.001  dev acc 0.865
+    epoch 51  loss 0.003  dev acc 0.868
+    epoch 52  loss 0.001  dev acc 0.868
+    epoch 53  loss 0.001  dev acc 0.869
+    epoch 54  loss 0.001  dev acc 0.868
+    epoch 55  loss 0.001  dev acc 0.862
+    epoch 56  loss 0.002  dev acc 0.862
+    epoch 57  loss 0.001  dev acc 0.864
+    epoch 58  loss 0.001  dev acc 0.866
+    epoch 59  loss 0.001  dev acc 0.863
+    epoch 60  loss 0.001  dev acc 0.863
+    epoch 61  loss 0.001  dev acc 0.865
+    epoch 62  loss 0.001  dev acc 0.865
+    epoch 63  loss 0.000  dev acc 0.865
+    epoch 64  loss 0.000  dev acc 0.863
+    epoch 65  loss 0.001  dev acc 0.862
+    epoch 66  loss 0.000  dev acc 0.865
+    epoch 67  loss 0.001  dev acc 0.865
+    epoch 68  loss 0.000  dev acc 0.863
+    epoch 69  loss 0.000  dev acc 0.864
+    epoch 70  loss 0.000  dev acc 0.863
+    epoch 71  loss 0.001  dev acc 0.863
+    epoch 72  loss 0.000  dev acc 0.862
+    epoch 73  loss 0.000  dev acc 0.862
+    early stop: no dev improvement for 20 epochs
+    test acc on training language(s) 0.865; 311s; peak 11.3 GB; about 0 min left
+
+Done. Results in /kaggle/working/bellah_results/s3_n100_pos

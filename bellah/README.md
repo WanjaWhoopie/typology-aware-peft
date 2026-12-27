@@ -423,18 +423,37 @@ Seeds 2–5 of the all-data baselines at the chosen rates (`preregistration.md`,
 - **Checked on 25 Dec 2026, on CPU with training replaced by a stand-in:** all 48 runs of the seed-2 batch were recorded once. A simulated start-up crash of command 1 was repaired by its repeat at the end.
 - **Push first:** Kaggle clones the branch, so the batch files must be on GitHub before the runs.
 
-## Batches b4_n100_seed1, 2 and 3: 100 training sentences (26 Dec 2026; seed 1 done, seeds 2 and 3 not run yet)
+## Batches b4_n100_seed1, 2 and 3: 100 training sentences (26–27 Dec 2026; all three seeds done)
 
 - **Purpose:** the 100-sentence regime of RQ1: does LoRA fall further behind full fine-tuning when a language has only 100 training sentences? (`preregistration.md`, Section 6 and Section 11, item 7)
 - **Runs:** 144 per seed (432 in all): full fine-tuning and LoRA, NER and POS, 12 languages, 3 fixed samples of 100 sentences, each with 100 dev sentences. Learning rates as chosen on all data. Each run is tested on its own language's full test set. Results go to `s3_n100_ner` and `s3_n100_pos`.
 - **Changed for this regime:** up to 100 epochs with patience 20 (elsewhere 20 and 5), because an epoch is only 7 steps.
-- **Time:** seed 1 took 4.05 h on Kaggle's two T4s [Observed], so about 8 h for seeds 2 and 3 together [Estimate].
+- **Time:** 4.05 h for seed 1, 4.08 h for seed 2 and about 4.0 h for seed 3, each on two T4s [Observed].
+- **Gate A, 100 sentences in-language** (`preregistration.md`, Section 7; 12 languages, 3 samples x 3 seeds, 108 pairs per task) [Observed]:
+
+  | Task | Full | LoRA | Gap | 95% interval | p, not yet adjusted | sigma | N | Gap larger than N? |
+  |---|---|---|---|---|---|---|---|---|
+  | NER | 71.98 | 70.13 | 1.85 | 1.36 to 2.35 | < 0.001 | 2.00 | 5.53 | no |
+  | POS | 88.99 | 88.76 | 0.23 | 0.14 to 0.32 | < 0.001 | 0.28 | 0.78 | no |
+
+  - **Neither task passes with 100 sentences.** This is final, for the same reason as with all data: the Holm step cannot change the second condition.
+  - LoRA is behind on average, but by less than two single runs of one setting can differ. The NER gap is about the same as with all data (1.81), so 100 sentences do not make LoRA fall further behind.
+  - **By seed** (1, 2, 3): NER 1.11, 2.50, 1.95. POS 0.18, 0.37, 0.13. **By sample** (1, 2, 3): NER 2.35, 1.41, 1.80. POS 0.25, 0.19, 0.24. The gap is above 0 in 87 of 108 NER pairs and 74 of 108 POS pairs.
+  - **NER by language:** wol 3.77, xho 3.67, hau 3.07, kin 2.76, tsn 2.28, yor 1.80, twi 1.70, swa 1.27, sna 0.77, nya 0.71, zul 0.53, lug -0.06. **POS** runs from -0.14 (swa) to 0.67 (lug).
+  - **LoRA is unstable for NER at this size.** Its spread over seeds is 2.00, against 0.72 with all data. The largest is zul sample 1 (69.5, 68.2 and 58.9 for seeds 1 to 3). Without that sample N is 4.92, and with the spread of full fine-tuning (1.43) it is 3.96. The outcome is the same either way. These two checks were added after the results were seen.
+  - The 108 pairs share languages and samples. With one average per language (12 units, exact sign-flip test, also added afterwards), p is 0.001 for NER and 0.012 for POS.
+  - **AdaLoRA is not run at 100 sentences:** item 7 adds it only if the regime passes.
+- **Training length, all three seeds:** 421 of 432 runs stopped by patience. The other 11 reached epoch 100 first: 10 LoRA NER runs and 1 full fine-tuning POS run (nya sample 1, seed 2). For those 10, a higher limit might raise LoRA a little, which would make the NER gap smaller, not larger.
 - **Seed 1** (Bellah, version 8 of the Kaggle notebook, commit 0f31bba, 2 x Tesla T4; merged 26 Dec 2026, logs in `results/_sessions/b4_n100_seed1_2026-12-26T133211/`) [Observed]:
   - 50 of 50 commands and 144 of 144 runs, none failed, none collapsed. Rows and all 360 weight and prediction files are identical to the zip.
   - The runs are exactly the planned ones, with the same package versions, GPU type, model revision and source files as the all-data baselines. Redrawing the samples with `masakhane_data.py` confirms that the three samples of a language differ (NER: at most 5 of 100 sentences shared; POS: 8 to 22, because POS has only 693 to 893 training sentences), and that no training sentence is in its dev sample.
   - Recomputing F1 from the saved predictions of all 72 NER runs gives the same counts in all but 37 of 117,042 sentences, and in those 37 two labels are exactly tied.
   - **Training length:** 141 of 144 runs stopped by patience. Three LoRA NER runs reached epoch 100 first (kin sample 2, wol sample 1, tsn sample 2; best epochs 94, 84 and 87). The best epoch was after 20 in all 36 LoRA NER runs, 29 of 36 full fine-tuning NER runs, 24 of 36 LoRA POS runs and 29 of 36 full fine-tuning POS runs. The limit stays at 100.
-  - **Mean test scores, one seed of three, preliminary:** NER full 71.77, LoRA 70.66, gap 1.11 (above 0 in 26 of 36 pairs). POS full 88.96, LoRA 88.77, gap 0.18 (21 of 36). There is no noise floor or test until seeds 2 and 3 are in.
+  - **Mean test scores, one seed of three, preliminary:** NER full 71.77, LoRA 70.66, gap 1.11 (above 0 in 26 of 36 pairs). POS full 88.96, LoRA 88.77, gap 0.18 (21 of 36). The result over all three seeds is above.
+- **Seeds 2 and 3** (merged 27 Dec 2026, commit df34b35, whose code is the same as 0f31bba) [Observed]:
+  - **Seed 2:** Bellah, version 9 of the Kaggle notebook, logs in `results/_sessions/b4_n100_seed2_2026-12-26T203544/`. **Seed 3:** Whoopie, logs in `results/_sessions/b4_n100_seed3_2026-12-26T203721/`.
+  - Each has 50 of 50 commands and 144 of 144 runs, none failed, none collapsed. They pass the same checks as seed 1, and all rows, weights, predictions and logs are identical to the zips. The 72 LoRA weight files of each seed are only on Bellah's laptop and in the zips, not on GitHub.
+  - Recomputing F1 for all 144 NER runs gives the same counts in all but 74 of 234,084 sentences, and in those 74 two labels are exactly tied.
 - **Checked on 26 Dec without a GPU:**
   - All 50 commands of seed 1 ran through `train.py` with a tiny stand-in model (LoRA itself was replaced by a stand-in too): 144 distinct runs, 100 training and 100 dev sentences each, and the two repeated commands were skipped. Seeds 2 and 3 are the same commands with another seed.
   - A full fine-tuning run frees its weights and optimizer before the next one starts, so three runs per command fit on a T4.
