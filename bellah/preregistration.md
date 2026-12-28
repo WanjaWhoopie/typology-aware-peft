@@ -337,3 +337,17 @@ Once agreed, this file is committed and every later change is dated here.
    - **Who has seen them:** nobody, as reported by Bellah on 27 December. The tabs are written by a script (`src/build_workbook.py`), which Whoopie ran.
    - **What does not change:** the rules of item 8 stay as committed. `bellah/src/rq2.py choose` makes the choices from the dev scores of seeds 1–3 alone and does not read the workbook or any test score.
    - **From now on:** the two tabs stay closed until `source_choices.json` is committed. The paper's limitations or appendix will mention this.
+
+**28 December 2026, 14:25 (Kigali time), after the first stage of 4b was tested and before any pooled model was trained:**
+
+10. **RQ2, 4b, second stage: details that item 8 left open.**
+    - **Known before this was written:** all first-stage results on seeds 4 and 5 (`results/s4_rq2/source_test.json`). NER passed the first stage, with condition 1 met by only 0.03 points. POS did not pass, so there is no pooled stage for POS.
+    - **Models:** 12 target languages x 5 seeds = 60 LoRA runs for NER. Each is trained on the other 11 languages together, with the sizes of item 8: 517 training and 74 dev sentences per language. The best epoch is chosen on those 11 x 74 dev sentences.
+    - **Sentences:** one fixed random subset per language (subset 1), the same for all seeds and targets. The spread over seeds therefore does not include the effect of drawing other sentences. This is stated as a limitation.
+    - **Not tuned again:** learning rate 3e-4, rank 8 on query and value, up to 20 epochs with patience 5, as for the single sources.
+    - **Dev scores:** the pooled models of seeds 1–3 are scored on the full dev set of their target language with `score_dev.py`. Each must first repeat its logged score on its own 11 x 74 dev sentences to within 0.1 points.
+    - **How pooled enters the rules:** as one more option, "pooled", next to the 11 single sources. Every rule of item 8 is used unchanged: own best, overall best (now centred on the mean over a target's 12 options), typology, family and covariates. The noise limit stays 2.94 points.
+    - **Held-out language:** a pooled model for another language has seen 517 training sentences of the held-out language, as one of its 11 sources. It is kept, because leaving two languages out would take 132 models per seed. The pooled model used for the held-out language itself has seen none of its data.
+    - **Also reported, not part of the gate:** always using the pooled model.
+    - **Freeze:** the choices are written to `results/s4_rq2/pooled_choices.json` from dev scores alone and committed. Only then does `rq2.py test --part pooled` open the pooled test scores of seeds 4 and 5. The files of the first stage do not change.
+    - **Machine:** Tesla T4 with PyTorch 2.11.0+cu130, as for the single-source models. On any machine other than Kaggle's, one Kaggle run is repeated first (NER, LoRA, Setswana, seed 4). Its best dev score and its test scores on all 12 languages must each agree to within 0.1 points, the limit of Section 5. If they do not, the pooled runs go to Kaggle.

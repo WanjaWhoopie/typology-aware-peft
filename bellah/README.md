@@ -15,7 +15,7 @@ left as they are and used by path, not copied.
 | `src/peft_setup.py` | LoRA/AdaLoRA set-ups: explicit module lists per layer band and group, equal-budget ranks |
 | `src/masakhane_data.py` | MasakhaNER 2.0 and MasakhaPOS for 20 languages, at fixed commits, checked against `data_manifest.json` |
 | `src/stats.py` | Run-level statistics: noise floor, paired permutation and Wilcoxon tests, hierarchical bootstrap, Holm; `corr` for the within-Bantu Spearman test |
-| `src/score_dev.py` | RQ2: scores saved LoRA models on the dev sets of all 12 languages; checks each against its logged dev score; never scores a test set |
+| `src/score_dev.py` | RQ2: scores saved LoRA models on the dev sets of all 12 languages; checks each against its logged dev score; never scores a test set. Pooled models are scored on their held-out language only |
 | `src/rq2.py` | RQ2 / Gate B: packs the models for Kaggle, makes every choice and prediction from dev scores, and tests them on seeds 4 and 5 once the choices are committed |
 | `src/exposure.py` | Pretraining exposure: masked-LM pseudo-perplexity on the 204 parallel SIB-200 sentences, for any sample language (reuses `src/pseudo_perplexity.py`) |
 | `src/make_batches.py` | Writes the Step 3 batch files in `batches/` from the pre-registration |
@@ -28,6 +28,9 @@ left as they are and used by path, not copied.
 | `notebooks/colab_batch.ipynb` | Step 3 on Colab: runs one batch file on one GPU, keeps results on Google Drive so a second Run all skips finished runs, and zips them |
 | `notebooks/colab_placement.ipynb` | RQ2 on Colab: runs the placement batches on an L4, one Drive folder and one zip per batch |
 | `run_placement_guide.md` | Who runs which placement batch on Colab, and how |
+| `src/check_machine.py` | Compares repeated runs with the logged ones (GPU, versions, scores to within 0.1 points) before a new machine is used |
+| `notebooks/colab_pooled.ipynb` | RQ2 on Colab: checks the machine, then runs the pooled-source batches on a T4 |
+| `run_pooled_guide.md` | How to run the pooled-source batches on Colab |
 
 ## Reused from the first round, by import or by path
 
@@ -531,4 +534,56 @@ Seeds 2–5 of the all-data baselines at the chosen rates (`preregistration.md`,
   | The language's own best on dev | 76.94 | 69.10 |
   | Mean of all 11 sources | 64.25 | 58.35 |
 
-- **Next:** commit and push `source_choices.json`, then run `rq2.py test --part source`. The test scores of seeds 4 and 5 by source language are still closed.
+
+### Source languages: test on seeds 4 and 5 (28 Dec 2026, `rq2.py test --part source`, after the choices were pushed in 933a8a1)
+
+Results in `results/s4_rq2/source_test.json`. A separate calculation gives the same numbers. [Observed]
+
+| | NER | POS |
+|---|---|---|
+| Condition 1: languages whose own best source beats the overall best by more than the limit (needs 3) | 3: isiZulu +2.97, Hausa +10.84, Wolof +8.29 (limit 2.94) | 3: isiXhosa +13.03, Hausa +4.56, Wolof +4.29 (limit 3.43) |
+| Condition 2: typology above family and overall best | yes | no |
+| **Gate B, first stage (single sources)** | **passes** | **does not pass; closed** |
+
+| Zero-shot test score, source chosen by | NER (F1) | POS (accuracy) |
+|---|---|---|
+| Typology | 75.45 | 63.46 |
+| Family | 61.93 | 66.75 |
+| Overall best | 70.98 | 65.64 |
+| Covariates | 73.75 | 60.03 |
+| Typologically nearest language | 74.50 | 62.94 |
+| Highest entity overlap | 71.26 | – |
+| Mean of same-family sources | 64.81 | 60.88 |
+| Mean of all 11 sources | 63.93 | 58.84 |
+| The language's own best on dev | 76.62 | 69.52 |
+
+| Typology minus | NER | Holm p | POS | Holm p |
+|---|---|---|---|---|
+| Family | +13.51 (won 7, tied 4, lost 1) | 0.031 | −3.29 (won 2, tied 2, lost 8) | 0.098 |
+| Overall best | +4.47 (won 6, tied 3, lost 3) | 0.125 | −2.18 (won 2, tied 2, lost 8) | 0.098 |
+
+- **Wording allowed by item 8:** for NER, typology predicts the source better than family (adjusted p < 0.05). Against the overall-best source it only scored higher. For POS it did not predict better than either.
+- **How fragile the NER pass is (exploratory, added after seeing the result):**
+  - Condition 1 is met by 0.03 points: isiZulu +2.97 (seeds 3.25 and 2.68) against 2.94.
+  - Most of the lead over family comes from isiZulu, isiXhosa and chiShona (+39.8, +61.0, +42.6), where the family rule picks Swahili. Without these three the lead is 2.09 (p 0.125).
+  - Most of the lead over the overall best comes from chiShona (+37.0). Without it the lead is 1.50 (p 0.25).
+- **Likely reason (exploratory):** only these three languages attach a lowercase prefix to names (40–61% of entity mentions, under 1% in the other nine). NER transfer among the three averages 82.2 F1, against 39.0 from the other nine languages. Prefixed names is one of the four features of the typology rule.
+- **Limitation:** the prefixed-name share is measured on labelled NER training data, so this rule is not free of target-language labels. Step 6 (raw text) was meant to test that.
+
+### Pooled source languages, NER: batches prepared (28 Dec 2026, not run yet)
+
+The second stage of 4b (`preregistration.md`, Section 11, items 8 and 10). 4b passes for NER only if this stage passes too.
+
+- **Runs:** `b7_pool_ner_seed1` to `5`, 12 LoRA runs each. Each run trains on 11 languages together (517 sentences each, 5,687 in total) and is tested on the 12th. Seeds 1–3 are also scored on the dev set of that 12th language.
+- **Where:** Whoopie's Colab Pro, on a **T4** with Kaggle's PyTorch version (2.11.0+cu130), with `notebooks/colab_pooled.ipynb` and `run_pooled_guide.md`. About 5.5 h per seed and 28 h in total [Estimate].
+- **Check first:** `b7_check_t4` repeats one Kaggle run, and `src/check_machine.py` compares it with the logged run (GPU, versions, best dev score and 12 test scores, to within 0.1 points). If it fails, the notebook stops and the runs go to Kaggle after 2 January.
+- **After the runs:**
+  1. Merge the zips with `run_batch.py merge`.
+  2. `rq2.py choose --part pooled`, then commit `results/s4_rq2/pooled_choices.json`.
+  3. `rq2.py test --part pooled`. Until then, the test scores of the pooled models stay closed.
+- **Tested on a laptop CPU only [Observed]:**
+  - The seed 1 batch ran from start to end with a tiny model, 12 sentences per split and a stand-in for the peft library: 12 models trained and 12 scored on dev.
+  - Training and dev scoring use the same 814 dev sentences in the same order.
+  - On 8 invented data sets, `rq2.py` gave the same pooled choices, conditions and rule means as a separately written version. The first-stage and placement files come out unchanged.
+  - Every code cell of the notebook ran with Colab, Drive, the GPU name and pip replaced by stand-ins. It refused an L4, stopped when the check failed, and went on when it passed.
+- **Not tested:** installing PyTorch 2.11.0 on Colab, and whether a Colab T4 repeats the Kaggle scores. The first part of the notebook tests both.

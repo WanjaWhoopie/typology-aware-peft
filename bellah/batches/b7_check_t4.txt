@@ -1,0 +1,7 @@
+# RQ2, pooled sources: machine check (28 Dec 2026), before b7_pool_ner_seed1 to 5 on any machine but Kaggle's.
+# Repeats one Kaggle run (NER, LoRA, Setswana, seed 4). bellah/src/check_machine.py then compares it with the
+# logged run: the scores must agree to within 0.1 points (preregistration.md, Section 11, item 10).
+# [Estimate] about 15 minutes on one T4
+# 1 commands. Written by bellah/src/make_batches.py.
+
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag lora_lr3e-04 --train_langs tsn --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --no_preds --out {ROOT}/t4_check

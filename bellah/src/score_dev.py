@@ -9,6 +9,9 @@ Self-check: a model's score on its own language's dev set must repeat the best_d
 0.1 points. A model that does not is flagged (own_dev_ok false), the script exits with an error at the end, and
 rq2.py refuses to use the scores.
 
+A pooled model (trained with --pool on several languages) is scored only on the languages it was not trained on. Its
+self-check uses the dev sentences train.py selected it on: --dev_size of each training language, in the same order.
+
     python bellah/src/score_dev.py --task ner --runs_dir "/kaggle/input/**/rq2_adapters/ner" --seeds 1 \\
         --out /kaggle/working/bellah_results/s4_dev_ner
 
@@ -89,10 +92,18 @@ def main():
     collate = T.make_collate(tok)
     labels = D.labels_for(args.task)
     l2i = {c: i for i, c in enumerate(labels)}
-    fetcher, dev = D.Fetcher(args.raw), {}
-    for lang in args.langs:
-        raw = (D.load_ner if args.task == "ner" else D.load_pos)(lang, fetcher)["validation"]
-        dev[lang] = D.encode(raw[:args.limit], tok, l2i, args.max_len)  # dev only: the test split is not encoded
+    fetcher, dev, raw = D.Fetcher(args.raw), {}, {}
+    pooled_langs = [l for r in todo if "+" in r["src"] for l in r["src"].split("+")]
+    for lang in dict.fromkeys([*args.langs, *pooled_langs]):
+        raw[lang] = (D.load_ner if args.task == "ner" else D.load_pos)(lang, fetcher)["validation"]
+        dev[lang] = D.encode(raw[lang][:args.limit], tok, l2i, args.max_len)  # dev only: the test split is not encoded
+
+    def pooled_dev(r):  # as load_task and train_one in training
+        sents = []
+        for l in r["src"].split("+"):
+            part = raw[l][:args.limit] if args.limit else D.subsample(raw[l], r["dev_size"], l, r["subset"], 1)
+            sents += D.encode(part, tok, l2i, args.max_len)
+        return sents
 
     bad = []
     for i, r in enumerate(todo, 1):
@@ -100,13 +111,16 @@ def main():
         args.init_from = str(src_dir / "adapters" / r["run_id"])
         model, _ = T.load_model(args, labels, 0, 0, r["seed"])
         model.to(device)
-        rows = []
-        for tgt in args.langs:
+        rows, srcs = [], r["src"].split("+")
+        for tgt in (args.langs if len(srcs) == 1 else [l for l in args.langs if l not in srcs]):
             s = T.evaluate(args.task, model, dev[tgt], labels, collate, device, amp_dtype)
             rows.append({"run_id": r["run_id"], "task": args.task, "tag": r["tag"], "method": "lora", "src": r["src"],
                          "tgt": tgt, "seed": r["seed"], "subset": r["subset"], "train_size": r["train_size"],
                          "split": "dev", "metric": metric, **s})
-        own = next((x["score"] for x in rows if x["tgt"] == r["src"]), None)
+        if len(srcs) == 1:
+            own = next((x["score"] for x in rows if x["tgt"] == r["src"]), None)
+        else:
+            own = T.evaluate(args.task, model, pooled_dev(r), labels, collate, device, amp_dtype)["score"]
         ok = None if own is None or args.limit else abs(own - r["best_dev"]) <= TOLERANCE
         if ok is False:
             bad.append(r["run_id"])

@@ -1,0 +1,18 @@
+# RQ2, source languages, second stage, NER, seed 5 (28 Dec 2026): run on a Tesla T4 with PyTorch 2.11.0+cu130,
+# as the single-source runs did, and on no other GPU type. LoRA trained on the other 11 languages together, for
+# each of the 12 target languages (preregistration.md, Section 11, items 8 and 10).
+# [Estimate] about 5.5 hours on one T4, or 3 hours on Kaggle's two T4s
+# 12 commands. Written by bellah/src/make_batches.py.
+
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag pool_lr3e-04 --pool --train_langs xho sna nya tsn kin lug swa yor hau wol twi --eval_langs zul --train_size 517 --dev_size 74 --seeds 5 --no_preds --out {ROOT}/s4_pool_ner_seed5
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag pool_lr3e-04 --pool --train_langs zul sna nya tsn kin lug swa yor hau wol twi --eval_langs xho --train_size 517 --dev_size 74 --seeds 5 --no_preds --out {ROOT}/s4_pool_ner_seed5
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag pool_lr3e-04 --pool --train_langs zul xho nya tsn kin lug swa yor hau wol twi --eval_langs sna --train_size 517 --dev_size 74 --seeds 5 --no_preds --out {ROOT}/s4_pool_ner_seed5
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag pool_lr3e-04 --pool --train_langs zul xho sna tsn kin lug swa yor hau wol twi --eval_langs nya --train_size 517 --dev_size 74 --seeds 5 --no_preds --out {ROOT}/s4_pool_ner_seed5
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag pool_lr3e-04 --pool --train_langs zul xho sna nya kin lug swa yor hau wol twi --eval_langs tsn --train_size 517 --dev_size 74 --seeds 5 --no_preds --out {ROOT}/s4_pool_ner_seed5
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag pool_lr3e-04 --pool --train_langs zul xho sna nya tsn lug swa yor hau wol twi --eval_langs kin --train_size 517 --dev_size 74 --seeds 5 --no_preds --out {ROOT}/s4_pool_ner_seed5
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag pool_lr3e-04 --pool --train_langs zul xho sna nya tsn kin swa yor hau wol twi --eval_langs lug --train_size 517 --dev_size 74 --seeds 5 --no_preds --out {ROOT}/s4_pool_ner_seed5
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag pool_lr3e-04 --pool --train_langs zul xho sna nya tsn kin lug yor hau wol twi --eval_langs swa --train_size 517 --dev_size 74 --seeds 5 --no_preds --out {ROOT}/s4_pool_ner_seed5
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag pool_lr3e-04 --pool --train_langs zul xho sna nya tsn kin lug swa hau wol twi --eval_langs yor --train_size 517 --dev_size 74 --seeds 5 --no_preds --out {ROOT}/s4_pool_ner_seed5
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag pool_lr3e-04 --pool --train_langs zul xho sna nya tsn kin lug swa yor wol twi --eval_langs hau --train_size 517 --dev_size 74 --seeds 5 --no_preds --out {ROOT}/s4_pool_ner_seed5
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag pool_lr3e-04 --pool --train_langs zul xho sna nya tsn kin lug swa yor hau twi --eval_langs wol --train_size 517 --dev_size 74 --seeds 5 --no_preds --out {ROOT}/s4_pool_ner_seed5
+python bellah/src/train.py --task ner --method lora --lr 3e-04 --tag pool_lr3e-04 --pool --train_langs zul xho sna nya tsn kin lug swa yor hau wol --eval_langs twi --train_size 517 --dev_size 74 --seeds 5 --no_preds --out {ROOT}/s4_pool_ner_seed5

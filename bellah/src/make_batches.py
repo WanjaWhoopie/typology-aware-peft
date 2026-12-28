@@ -14,6 +14,9 @@
                   with the models uploaded as a private dataset (rq2.py pack)
   b6_place_*      RQ2, placement: six LoRA placements at equal budget, 12 languages, one batch per task and seed, all
                   on Colab L4s (Section 11, item 8)
+  b7_pool_ner_*   RQ2, source, second stage: LoRA trained on the other 11 languages together, for each of the 12 target
+                  languages, one batch per seed, on T4s (Section 11, items 8 and 10). b7_check_t4 repeats one Kaggle
+                  run first, to show that the machine gives the same scores
 
 b2e_lr_ner (the last two grid runs, swa LoRA) was copied by hand from b2b_lr_ner and is not written here.
 
@@ -103,6 +106,24 @@ def place_lines(task, seed):
     return lines
 
 
+# RQ2, second stage of 4b: 517 training and 74 dev sentences per language are the mean sizes divided by 11 (item 8)
+POOL_SIZE = {"ner": (517, 74)}
+
+
+def pool_lines(task, seed):
+    """One run per target language, trained on the other 11 together. Seeds 1-3 are then scored on the target's dev
+    set, which the choices are made on."""
+    out, (train, dev) = f"{{ROOT}}/s4_pool_{task}_seed{seed}", POOL_SIZE[task]
+    lr = CHOSEN[task, "lora"]
+    lines = [f"{TRAIN} --task {task} --method lora --lr {lr} --tag pool_lr{lr} --pool "
+             f"--train_langs {' '.join(l for l in D.SAMPLE if l != target)} --eval_langs {target} "
+             f"--train_size {train} --dev_size {dev} --seeds {seed} --no_preds --out {out}" for target in D.SAMPLE]
+    if seed <= 3:
+        lines.append(f"python bellah/src/score_dev.py --task {task} --runs_dir {out} --seeds {seed} "
+                     f"--out {{ROOT}}/s4_pool_dev_{task}_seed{seed}")
+    return lines
+
+
 def write(name, header, lines, task=None, est=None):
     hours = sum(MINUTES[(task, l.split("--method ")[1].split()[0])] for l in lines) / 60 if task else None
     est = est or (f"# [Estimate] about {hours:.0f} T4-hours, so about {hours / 2:.1f} hours on Kaggle's two T4s"
@@ -168,6 +189,21 @@ def main():
                 "# (preregistration.md, Section 11, item 8)."
                 + (" The last command scores the 72 models on the dev sets." if seed <= 3 else "")],
                 place_lines(task, seed), est=f"# [Estimate] {est} on one L4")
+    write("b7_check_t4", [
+        "# RQ2, pooled sources: machine check (28 Dec 2026), before b7_pool_ner_seed1 to 5 on any machine but Kaggle's.",
+        "# Repeats one Kaggle run (NER, LoRA, Setswana, seed 4). bellah/src/check_machine.py then compares it with the",
+        "# logged run: the scores must agree to within 0.1 points (preregistration.md, Section 11, item 10)."],
+        [f"{TRAIN} --task ner --method lora --lr 3e-04 --tag lora_lr3e-04 --train_langs tsn --eval_langs {ALL} "
+         "--seeds 4 --no_preds --out {ROOT}/t4_check"], est="# [Estimate] about 15 minutes on one T4")
+    for seed in (1, 2, 3, 4, 5):
+        write(f"b7_pool_ner_seed{seed}", [
+            f"# RQ2, source languages, second stage, NER, seed {seed} (28 Dec 2026): run on a Tesla T4 with PyTorch 2.11.0+cu130,",
+            "# as the single-source runs did, and on no other GPU type. LoRA trained on the other 11 languages together, for",
+            "# each of the 12 target languages (preregistration.md, Section 11, items 8 and 10)."
+            + (" The last command scores the" if seed <= 3 else "")]
+            + (["# 12 models on their target's dev set. On two GPUs, run the batch twice: it can start before the last model",
+                "# is trained."] if seed <= 3 else []),
+            pool_lines("ner", seed), est="# [Estimate] about 5.5 hours on one T4, or 3 hours on Kaggle's two T4s")
 
 
 if __name__ == "__main__":
