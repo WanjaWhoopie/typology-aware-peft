@@ -6,7 +6,7 @@
 Rebuild after any new run; the workbook is generated, so never edit it by hand. Hand-curated content
 (tokenizer availability, literature numbers) lives in the lists below. The .md files stay as interpretation.
 Tabs: README, Tokenizer availability, Tokenizer stats, SIB-200, NER, POS, Tokenization variants,
-Converged and follow-ups, Luganda diagnostics, Literature, Runs.
+Converged and follow-ups, Luganda diagnostics, Literature, Runs, and the step-3 tabs (S3 ...) from bellah/results.
 """
 import csv
 import json
@@ -399,6 +399,336 @@ def followups_sheet(wb):
     style_sheet(ws, {1: 34, 2: 40})
 
 
+# --- step 3 of the start-over design (bellah/): 12 languages, full / LoRA / AdaLoRA ------------------------------
+B = Path("bellah/results")
+S3_LANGS = ["zul", "xho", "sna", "nya", "kin", "lug", "swa", "tsn", "hau", "twi", "wol", "yor"]
+S3_NONBANTU = {"hau", "twi", "wol", "yor"}
+S3_TASKS = {"ner": ("NER", "entity F1 %"), "pos": ("POS", "accuracy %")}
+S3_CHOSEN = {"ner": {"full": "full_lr2e-05", "lora": "lora_lr3e-04", "adalora": "adalora_lr1e-03"},
+             "pos": {"full": "full_lr2e-05", "lora": "lora_lr1e-03", "adalora": "adalora_lr1e-03"}}
+
+
+def s3_read(folder):
+    f = B / folder / "results.jsonl"
+    return read(f) if f.exists() else []
+
+
+def s3_baseline_rows(task):
+    """Test rows of the all-data baselines at the chosen rates, seeds 1-5. Seed 1 of NER yor/hau/wol/twi comes from
+    the T4 repeats (s3_seed1_t4), not the L4 grid runs (preregistration item 5)."""
+    rows = []
+    for x in s3_read(f"s3_lr_{task}"):
+        if x["tag"] == S3_CHOSEN[task][x["method"]] and not (task == "ner" and x["src"] in S3_NONBANTU):
+            rows.append(x)
+    rows += s3_read(f"s3_base_{task}")
+    if task == "ner":
+        rows += s3_read("s3_seed1_t4")
+    return rows
+
+
+def s3_scores(rows, method, src, tgt):
+    return {(x["seed"], x["subset"]): x["score"] * 100 for x in rows
+            if x["method"] == method and x["src"] == src and x["tgt"] == tgt}
+
+
+def s3_perm(d, n=20000):
+    d = np.asarray(d)
+    signs = np.random.default_rng(0).choice([-1, 1], size=(n, len(d)))
+    return float((np.abs((signs * d).mean(1)) >= abs(d.mean()) - 1e-12).mean())
+
+
+def s3_gap_table(rows, langs):
+    """Per language: full, LoRA (mean, SD), full minus LoRA over paired runs; plus the pooled line and noise floor."""
+    out, gaps, sds = [], [], []
+    for L in langs:
+        f, lo = s3_scores(rows, "full", L, L), s3_scores(rows, "lora", L, L)
+        g = [f[k] - lo[k] for k in f if k in lo]
+        gaps += g
+        # seed SD per training subset (another 100 sentences is another setting, not a rerun)
+        for sub in sorted({k[1] for k in lo}):
+            v = [s for k, s in lo.items() if k[1] == sub]
+            if len(v) > 1:
+                sds.append(np.std(v, ddof=1))
+        out.append([L, "non-Bantu" if L in S3_NONBANTU else ("Setswana" if L == "tsn" else "Bantu attached"),
+                    np.mean(list(f.values())), np.std(list(f.values()), ddof=1), np.mean(list(lo.values())),
+                    np.std(list(lo.values()), ddof=1), np.mean(g), len(g)])
+    sigma = float(np.sqrt(np.mean(np.square(sds))))
+    return out, gaps, sigma, 1.96 * np.sqrt(2) * sigma
+
+
+def s3_languages_sheet(wb):
+    ws = wb.create_sheet("S3 Languages")
+    feats = {x["lang"]: x for x in csv.DictReader(open(B / "step1" / "typology_features.csv", encoding="utf-8"))}
+    stats = {x["lang"]: x for x in csv.DictReader(open(B / "step1" / "language_stats.csv", encoding="utf-8"))}
+    cols = [("wals_genus", None), ("narrow_bantu", None), ("prefixing", None), ("gender", None), ("orthography", None),
+            ("ner_train", "#,##0"), ("ner_test", "#,##0"), ("pos_train", "#,##0"), ("pos_test", "#,##0"),
+            ("verb_chars", "0.00"), ("chars_per_word", "0.00"), ("pieces_per_word", "0.00"), ("ttr_20k", "0.000"),
+            ("short_function_share", "0.000"), ("prefixed_name_share", "0.000")]
+
+    def val(L, c):
+        v = feats.get(L, {}).get(c) or stats.get(L, {}).get(c)
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return v
+    rows = [[L] + [val(L, c) for c, _ in cols] for L in S3_LANGS]
+    table(ws, 1, ["lang"] + [c for c, _ in cols], rows, [None] + [f for _, f in cols],
+          title="Step 3 sample: the 12 languages, their typology features and data sizes",
+          note="Source: bellah/results/step1/typology_features.csv and language_stats.csv (bellah/src/typology_features.py, "
+               "language_stats.py). Sentence counts are MasakhaNER 2.0 / MasakhaPOS splits.")
+    style_sheet(ws)
+    ws.freeze_panes = "B4"
+
+
+def s3_lr_sheet(wb):
+    ws = wb.create_sheet("S3 Learning rates")
+    r = 1
+    for task, (name, metric) in S3_TASKS.items():
+        rows_all = [x for x in s3_read(f"s3_lr_{task}") if x["src"] == x["tgt"]]
+        runs = {(x["tag"], x["src"]): x["best_dev"] * 100 for x in read(B / f"s3_lr_{task}" / "runs.jsonl")}
+        tags = sorted({x["tag"] for x in rows_all}, key=lambda t: (t.split("_")[0], float(t.split("lr")[1])))
+        out = []
+        for t in tags:
+            dev = [runs.get((t, L)) for L in S3_LANGS]
+            test = [x["score"] * 100 for x in rows_all if x["tag"] == t]
+            out.append([t.split("_")[0], float(t.split("lr")[1]), "yes" if S3_CHOSEN[task][t.split("_")[0]] == t else "",
+                        np.mean([d for d in dev if d is not None])] + dev + [np.mean(test)])
+        r = table(ws, r, ["method", "learning rate", "chosen", f"mean dev {metric}"] + S3_LANGS + [f"mean test {metric}"],
+                  out, [None, "0.0E+00", None, "0.00"] + ["0.00"] * 13,
+                  title=f"{name}: learning-rate grid, seed 1, all training data, in-language",
+                  note="Chosen rate = best mean dev score over the 12 languages (rule fixed before the runs). Test is shown "
+                       "for reference only; it was not used for choosing. NER yor/hau/wol/twi grid runs are on an L4 (b2c). "
+                       "Bold: chosen rates.",
+                  bold={(i, j) for i, x in enumerate(out) if x[2] for j in range(len(x))})
+    style_sheet(ws)
+
+
+def s3_baselines_sheet(wb):
+    ws = wb.create_sheet("S3 Baselines")
+    r = 1
+    summary = []
+    for task, (name, metric) in S3_TASKS.items():
+        rows = s3_baseline_rows(task)
+        out, gaps, sigma, N = s3_gap_table(rows, S3_LANGS)
+        ada = {x["src"]: x["score"] * 100 for x in rows if x["method"] == "adalora" and x["src"] == x["tgt"]}
+        for x in out:
+            x.append(ada.get(x[0]))
+            l1 = s3_scores(rows, "lora", x[0], x[0]).get((1, 1))
+            x.append(ada[x[0]] - l1 if x[0] in ada and l1 is not None else None)
+        p = s3_perm(gaps)
+        summary.append([name, "all data, in-language", np.mean(gaps), len(gaps), p, sigma, N, "yes" if np.mean(gaps) > N else "no"])
+        r = table(ws, r, ["lang", "group", f"full {metric}", "full SD", f"LoRA {metric}", "LoRA SD", "full minus LoRA",
+                          "paired runs", "AdaLoRA (seed 1)", "AdaLoRA minus LoRA (seed 1)"], out,
+                  [None, None, "0.00", "0.00", "0.00", "0.00", "+0.00;-0.00", "0", "0.00", "+0.00;-0.00"],
+                  title=f"{name}: all training data, in-language test, seeds 1-5 at the chosen rates",
+                  note=f"Pooled full minus LoRA {np.mean(gaps):+.2f} over {len(gaps)} paired runs (sign-flip p = {p:.4f}); "
+                       f"LoRA seed SD {sigma:.2f}, noise floor N = 1.96 x sqrt2 x SD = {N:.2f}. Bold: gaps larger than N. " +
+                       ("NER seed 1 of yor/hau/wol/twi = T4 repeats (b2f)." if task == "ner" else ""),
+                  bold={(i, 6) for i, x in enumerate(out) if x[6] > N})
+        # transfer gap: in-language LoRA minus zero-shot LoRA, per target
+        tr = []
+        for L in S3_LANGS:
+            inl = np.mean(list(s3_scores(rows, "lora", L, L).values()))
+            for S in S3_LANGS:
+                if S != L:
+                    v = s3_scores(rows, "lora", S, L)
+                    tr += [inl - s for s in v.values()]
+        summary.append([name, "zero-shot transfer (in-language LoRA minus transfer LoRA)", np.mean(tr), len(tr),
+                        s3_perm(tr), sigma, N, "yes" if np.mean(tr) > N else "no"])
+        n = s3_read(f"s3_n100_{task}")
+        if n:
+            _, g100, s100, N100 = s3_gap_table(n, S3_LANGS)
+            summary.append([name, "100 sentences, in-language", np.mean(g100), len(g100), s3_perm(g100), s100, N100,
+                            "yes" if np.mean(g100) > N100 else "no"])
+    table(ws, r, ["task", "regime", "room to improve (points)", "paired runs", "sign-flip p (unadjusted)", "LoRA seed SD",
+                  "noise floor N", "larger than N"], summary,
+          [None, None, "+0.00;-0.00", "0", "0.0000", "0.00", "0.00", None],
+          title="Gate A preview: room to improve per task and regime",
+          note="Quick check, not the official Gate A: that uses bellah/src/stats.py (hierarchical bootstrap, Holm over the "
+               "regimes of one task). Transfer uses the all-data N as a stand-in. Bold: regimes whose gap is larger than N.",
+          bold={(i, j) for i, x in enumerate(summary) if x[-1] == "yes" for j in range(len(x))})
+    style_sheet(ws, {2: 50})
+    ws.freeze_panes = "B4"
+
+
+def s3_transfer_sheet(wb, task):
+    name, metric = S3_TASKS[task]
+    ws = wb.create_sheet(f"S3 Transfer {name}")
+    rows = s3_baseline_rows(task)
+    r = 1
+    for method in ("lora", "full"):
+        out = []
+        for S in S3_LANGS:
+            line = [S]
+            for L in S3_LANGS:
+                v = list(s3_scores(rows, method, S, L).values())
+                line.append(np.mean(v) if v else None)
+            out.append(line)
+        best_src = set()
+        for j, L in enumerate(S3_LANGS, 1):
+            cand = [(out[i][j], i) for i, S in enumerate(S3_LANGS) if S != L and out[i][j] is not None]
+            if cand:
+                best_src.add((max(cand)[1], j))
+        diag = {(i, i + 1) for i in range(len(S3_LANGS))}
+        r = table(ws, r, ["source \\ target"] + S3_LANGS, out, [None] + ["0.0"] * 12,
+                  title=f"{name}, {'LoRA' if method == 'lora' else 'full fine-tuning'}: train on the row language "
+                        f"(all data), test on the column language, mean of seeds 1-5 ({metric})",
+                  note="Diagonal = in-language. Bold: the diagonal and, in each column, the best other source language.",
+                  bold=diag | best_src)
+    style_sheet(ws)
+    ws.freeze_panes = "B4"
+
+
+def s3_n100_sheet(wb):
+    ws = wb.create_sheet("S3 100 sentences")
+    r = 1
+    for task, (name, metric) in S3_TASKS.items():
+        n = s3_read(f"s3_n100_{task}")
+        if not n:
+            continue
+        base = s3_baseline_rows(task)
+        out, gaps, sigma, N = s3_gap_table(n, S3_LANGS)
+        for x in out:
+            al = np.mean(list(s3_scores(base, "lora", x[0], x[0]).values()))
+            x += [al, al - x[4]]
+        seeds = sorted({x["seed"] for x in n})
+        r = table(ws, r, ["lang", "group", f"full {metric}", "full SD", f"LoRA {metric}", "LoRA SD", "full minus LoRA",
+                          "paired runs", "LoRA all data", "loss from all data to 100"], out,
+                  [None, None, "0.00", "0.00", "0.00", "0.00", "+0.00;-0.00", "0", "0.00", "+0.00;-0.00"],
+                  title=f"{name}: 100 training sentences, in-language test, seeds {', '.join(map(str, seeds))} x subsets 1-3",
+                  note=f"Up to 100 epochs, patience 20 (preregistration item 7). Pooled full minus LoRA {np.mean(gaps):+.2f} "
+                       f"over {len(gaps)} paired runs (p = {s3_perm(gaps):.4f}); LoRA seed SD within a subset {sigma:.2f}, "
+                       f"N = {N:.2f}. SDs mix seeds and subsets. Bold: gaps larger than N.",
+                  bold={(i, 6) for i, x in enumerate(out) if x[6] > N})
+    style_sheet(ws)
+
+
+def s3_t4_sheet(wb):
+    ws = wb.create_sheet("S3 T4 repeats")
+    l4 = {(x["method"], x["src"], x["tgt"]): x["score"] * 100 for x in s3_read("s3_lr_ner")
+          if x["tag"] == S3_CHOSEN["ner"][x["method"]] and x["src"] in S3_NONBANTU}
+    t4 = {(x["method"], x["src"], x["tgt"]): x["score"] * 100 for x in s3_read("s3_seed1_t4")}
+    out = [[m, s, l4.get((m, s, s)), t4[(m, s, s)], t4[(m, s, s)] - l4[(m, s, s)] if (m, s, s) in l4 else None]
+           for (m, s, t) in sorted(t4) if s == t]
+    table(ws, 1, ["method", "lang", "L4 grid run (b2c) F1", "T4 repeat (b2f) F1", "T4 minus L4"], out,
+          [None, None, "0.00", "0.00", "+0.00;-0.00"],
+          title="NER seed 1, yor/hau/wol/twi: L4 grid runs against their T4 repeats (in-language test)",
+          note="Preregistration item 5: the T4 repeats count as seed 1 of the baselines whatever they score; "
+               "the L4 runs stay in the learning-rate grid only.")
+    style_sheet(ws)
+
+
+def s3_runs_sheet(wb):
+    ws = wb.create_sheet("S3 Runs")
+    rows = []
+    for folder in ("s3_lr_pos", "s3_lr_ner", "s3_seed1_t4", "s3_base_pos", "s3_base_ner", "s3_n100_pos", "s3_n100_ner"):
+        f = B / folder / "runs.jsonl"
+        if f.exists():
+            for x in read(f):
+                rows.append([folder, x["task"], x["method"], x["lr"], x["seed"], x["src"], x.get("train_size") or "all",
+                             x.get("subset"), x["best_dev"] * 100, x["best_epoch"], x["epochs_run"], x["epochs"],
+                             x["trainable_pct"], x["peak_mem_gb"], x["seconds"] / 60, x["gpu"], x["torch"],
+                             x["git_commit"][:7], "yes" if x["collapsed"] else ""])
+    table(ws, 1, ["folder", "task", "method", "learning rate", "seed", "source", "training sentences", "subset",
+                  "best dev score %", "best epoch", "epochs run", "epoch limit", "trainable %", "peak GPU GB", "minutes",
+                  "GPU", "torch", "commit", "collapsed"], rows,
+          [None, None, None, "0.0E+00", "0", None, None, "0", "0.00", "0", "0", "0", "0.00", "0.0", "0.0"],
+          title="Every step-3 training run",
+          note="Source: bellah/results/s3_*/runs.jsonl. Bold: collapsed runs.",
+          bold={(i, j) for i, x in enumerate(rows) if x[-1] for j in range(len(x))})
+    style_sheet(ws)
+    ws.freeze_panes = "A4"
+
+
+def s4_placement_dir(task):
+    """Folder holding s4_place_dev_<task>_seed* (dev scores) and s4_place_<task>_seed*/runs.jsonl: bellah/results once
+    pushed; until then the folder named by the PLACEMENT_DIR environment variable (unpacked Colab zips)."""
+    import os
+    for d in (B, Path(os.environ.get("PLACEMENT_DIR", "-"))):
+        if list(d.glob(f"s4_place_dev_{task}_seed*")):
+            return d
+    return None
+
+
+def s4_placement_sheet(wb, task):
+    """RQ2 Step 4a, LoRA placement: DEV scores of seeds 1-3 only. The test scores of seeds 4-5 are opened by
+    rq2.py test after the choices file is committed (preregistration item 8), so they are not read here."""
+    import sys as _sys
+    d = s4_placement_dir(task)
+    if d is None:
+        return
+    _sys.path.insert(0, str(Path("bellah/src").resolve()))
+    import rq2
+    name, metric = S3_TASKS[task]
+    ws = wb.create_sheet(f"S4 Placement {name} (dev)")
+    runs = [x for f in sorted(d.glob(f"s4_place_dev_{task}_seed*")) for x in read(f / "runs.jsonl")]
+    bad = [x["run_id"] for x in runs if x["own_dev_ok"] is not True]
+    rows = [x for f in sorted(d.glob(f"s4_place_dev_{task}_seed*")) for x in read(f / "results.jsonl")
+            if x["split"] == "dev" and x["seed"] in rq2.DEV_SEEDS and x["tag"] in rq2.PLACEMENTS]
+    sc = rq2.score_table("placement", rows, rq2.DEV_SEEDS)
+    need = len(rq2.PLACEMENTS) * 12 * 11 * len(rq2.DEV_SEEDS)
+    m = rq2.matrix("placement", sc, rq2.DEV_SEEDS)
+    c = rq2.choose_task("placement", task, sc) if len(sc) == need else None
+    short = [p.replace("place_", "") for p in rq2.PLACEMENTS]
+    out = []
+    for i, t in enumerate(rq2.L):
+        row = list(m[i])
+        x = c["languages"][t] if c else {}
+        pr = x.get("predicted", {})
+        out.append([t, "non-Bantu" if t in S3_NONBANTU else ("Setswana" if t == "tsn" else "Bantu attached")] + row
+                   + [x.get("own_best", "").replace("place_", ""), max(row) - row[0],
+                      pr.get("typology", "").replace("place_", ""), pr.get("family", "").replace("place_", ""),
+                      pr.get("overall", "").replace("place_", "")])
+    mean = list(np.mean(m, axis=0))
+    out.append(["mean", ""] + mean + ["", max(mean) - mean[0], "", "", ""])
+    bold = {(i, 2 + int(np.argmax(m[i]))) for i in range(len(rq2.L))}
+    r = table(ws, 1, ["target", "group"] + short + ["own best", "best minus uniform", "predicted: typology",
+                                                              "family", "overall best"], out,
+                        [None, None] + ["0.00"] * 6 + [None, "+0.00;-0.00"],
+                        title=f"{name}, RQ2 Step 4a (LoRA placement): zero-shot DEV {metric}, mean of seeds 1-3",
+                        note="Each cell: the target's dev score averaged over the 11 models trained on the other languages, "
+                             "seeds 1-3, NVIDIA L4 (Colab). All placements have the same LoRA budget (feed-forward 6% fewer). "
+                             "Choices and predictions by bellah/src/rq2.py (choose_task) from dev only. Test scores of seeds "
+                             "4-5 are deliberately not shown: they are opened by rq2.py test after the choices file is "
+                             f"committed. Overall ranking on dev: {' > '.join(s.replace('place_', '') for s in c['overall_ranking']) if c else 'incomplete'}. "
+                             f"Models failing the own-dev check: {len(bad)}. Bold: each target's best placement.",
+                        bold=bold)
+    # per-seed means over targets, to show how stable the ranking is
+    seed_rows = [[k] + [np.mean([sc[p, s, t, k] for t in rq2.L for s in rq2.L if s != t]) for p in rq2.PLACEMENTS]
+                 for k in rq2.DEV_SEEDS]
+    r = table(ws, r, ["seed"] + short, seed_rows, ["0"] + ["0.00"] * 6,
+              title="Mean zero-shot dev score per seed (all 132 source-target pairs)",
+              bold={(i, 1 + int(np.argmax(x[1:]))) for i, x in enumerate(seed_rows)})
+    # training runs of all 5 seeds: settings and in-language dev only
+    tr = []
+    for f in sorted(d.glob(f"s4_place_{task}_seed*")):
+        for x in read(f / "runs.jsonl"):
+            tr.append([x["seed"], x["tag"].replace("place_", ""), x["src"], x.get("lora_r"), x.get("lora_targets"),
+                       x.get("lora_layers"), x["n_trainable"], x["best_dev"] * 100, x["best_epoch"], x["epochs_run"],
+                       x["seconds"] / 60, x["gpu"], x["git_commit"][:7], "yes" if x["collapsed"] else ""])
+    table(ws, r, ["seed", "placement", "source", "LoRA rank", "targets", "layers", "trainable params",
+                  "own dev score %", "best epoch", "epochs run", "minutes", "GPU", "commit", "collapsed"], tr,
+          ["0", None, None, "0", None, None, "#,##0", "0.00", "0", "0", "0.0"],
+          title=f"Every placement training run, seeds 1-5 ({len(tr)} runs)",
+          note="Source: s4_place_" + task + "_seed*/runs.jsonl. In-language dev only. Bold: collapsed runs.",
+          bold={(i, j) for i, x in enumerate(tr) if x[-1] for j in range(len(x))})
+    style_sheet(ws, {1: 10})
+    ws.freeze_panes = "C4"
+
+
+def step3_sheets(wb):
+    s3_languages_sheet(wb)
+    s3_lr_sheet(wb)
+    s3_baselines_sheet(wb)
+    s3_transfer_sheet(wb, "ner")
+    s3_transfer_sheet(wb, "pos")
+    s3_n100_sheet(wb)
+    s3_t4_sheet(wb)
+    s3_runs_sheet(wb)
+    for task in S3_TASKS:
+        s4_placement_sheet(wb, task)
+
+
 def main():
     wb = Workbook()
     ws = wb.active
@@ -411,7 +741,16 @@ def main():
             ["Converged and follow-ups", "Converged baselines, LoRA gap by training size, isiZulu capital split, masked-LM runs"],
             ["Luganda diagnostics", "Masked-LM pseudo-perplexity per language (why is Luganda weak on SIB-200?)"],
             ["Literature", "Numbers reported in papers: state-of-the-art comparison table for the literature review"],
-            ["Runs", "Every training run: settings, best dev score, GPU memory, time"]]
+            ["Runs", "Every training run: settings, best dev score, GPU memory, time"],
+            ["S3 Languages", "Step 3 (bellah/): the 12-language sample, typology features and data sizes"],
+            ["S3 Learning rates", "Step 3: learning-rate grid per method, mean dev score, chosen rates"],
+            ["S3 Baselines", "Step 3: full vs LoRA vs AdaLoRA, all data, 5 seeds, noise floor, Gate A preview"],
+            ["S3 Transfer NER", "Step 3: 12x12 zero-shot NER matrices, LoRA and full, mean of 5 seeds"],
+            ["S3 Transfer POS", "Step 3: 12x12 zero-shot POS matrices, LoRA and full, mean of 5 seeds"],
+            ["S3 100 sentences", "Step 3: full vs LoRA with 100 training sentences, 3 seeds x 3 subsets"],
+            ["S3 T4 repeats", "Step 3: NER seed 1 of yor/hau/wol/twi, L4 grid runs vs T4 repeats (b2f)"],
+            ["S3 Runs", "Step 3: every training run, settings, GPU, commit"],
+            ["S4 Placement POS (dev)", "Step 4a: LoRA placement, zero-shot dev scores of seeds 1-3, choices; no test yet"]]
     r = table(ws, 1, ["tab", "contents"], tabs, title="Typology-aware PEFT: results workbook",
               note=f"Built {date.today().isoformat()} by src/build_workbook.py from the files in results/. "
                    "Generated: rebuild instead of editing. Interpretation lives in the .md files.")
@@ -564,6 +903,11 @@ def main():
           bold={(i, j) for i, x in enumerate(rows) if x[-1] for j in range(len(x))})
     style_sheet(ws)
     ws.freeze_panes = "A4"
+
+    # hand edit kept from the workbook of 30 Nov 2026 (first matrix note on SIB-200)
+    wb["SIB-200"]["A20"].value = ("Rows = training (source) language, columns = test (target) language. Diagonal (bold) = "
+                                  "in-language score, placed in the matrix as a reference point")
+    step3_sheets(wb)
 
     wb.save(R / "results.xlsx")
     print(f"Wrote {R / 'results.xlsx'}: {', '.join(wb.sheetnames)}")
