@@ -29,8 +29,8 @@ left as they are and used by path, not copied.
 | `notebooks/colab_placement.ipynb` | RQ2 on Colab: runs the placement batches on an L4, one Drive folder and one zip per batch |
 | `run_placement_guide.md` | Who runs which placement batch on Colab, and how |
 | `src/check_machine.py` | Compares repeated runs with the logged ones (GPU, versions, scores to within 0.1 points) before a new machine is used |
-| `notebooks/colab_pooled.ipynb` | RQ2 on Colab: checks the machine, then runs the pooled-source batches on a T4 |
-| `run_pooled_guide.md` | How to run the pooled-source batches on Colab |
+| `notebooks/colab_pooled.ipynb` | RQ2 on Colab: checks the machine, then runs the pooled-source batches on a T4. Not used: the check failed |
+| `run_pooled_guide.md` | Who runs which pooled-source batch on Kaggle, and how |
 
 ## Reused from the first round, by import or by path
 
@@ -575,8 +575,11 @@ Results in `results/s4_rq2/source_test.json`. A separate calculation gives the s
 The second stage of 4b (`preregistration.md`, Section 11, items 8 and 10). 4b passes for NER only if this stage passes too.
 
 - **Runs:** `b7_pool_ner_seed1` to `5`, 12 LoRA runs each. Each run trains on 11 languages together (517 sentences each, 5,687 in total) and is tested on the 12th. Seeds 1–3 are also scored on the dev set of that 12th language.
-- **Where:** Whoopie's Colab Pro, on a **T4** with Kaggle's PyTorch version (2.11.0+cu130), with `notebooks/colab_pooled.ipynb` and `run_pooled_guide.md`. About 5.5 h per seed and 28 h in total [Estimate].
-- **Check first:** `b7_check_t4` repeats one Kaggle run, and `src/check_machine.py` compares it with the logged run (GPU, versions, best dev score and 12 test scores, to within 0.1 points). If it fails, the notebook stops and the runs go to Kaggle after 2 January.
+- **Where:** Kaggle's two T4s, about 3 h per seed [Estimate] (`run_pooled_guide.md`). The first plan was Whoopie's Colab Pro with `notebooks/colab_pooled.ipynb`.
+- **The check on Colab failed (28 Dec) [Observed]:** `b7_check_t4` repeated one Kaggle run (NER, LoRA, Setswana, seed 4) on a Colab T4. GPU type, library versions and data were the same. Best dev moved by 0.66 points and the 12 test scores by 0.06 to 3.44, against a limit of 0.1. As item 10 says, the pooled runs go to Kaggle (`results/_sessions/b7_check_t4_colab_2026-12-28/check.txt`).
+  - **Kaggle does repeat itself:** the POS Swahili runs of 17 and 19 December (LoRA 3e-4 and full 2e-5, seed 1, two sessions) have the same dev score in every epoch both ran and the same test scores. This was not checked for NER.
+  - **Size of the gap:** 1.07 points on average over the 12 test sets, against 2.10 between two Kaggle seeds of the same model. It has no clear direction (mean −0.12). This is one run only.
+  - **Cause:** not known. The runs do not log the processor or the GPU driver.
 - **After the runs:**
   1. Merge the zips with `run_batch.py merge`.
   2. `rq2.py choose --part pooled`, then commit `results/s4_rq2/pooled_choices.json`.
@@ -586,4 +589,3 @@ The second stage of 4b (`preregistration.md`, Section 11, items 8 and 10). 4b pa
   - Training and dev scoring use the same 814 dev sentences in the same order.
   - On 8 invented data sets, `rq2.py` gave the same pooled choices, conditions and rule means as a separately written version. The first-stage and placement files come out unchanged.
   - Every code cell of the notebook ran with Colab, Drive, the GPU name and pip replaced by stand-ins. It refused an L4, stopped when the check failed, and went on when it passed.
-- **Not tested:** installing PyTorch 2.11.0 on Colab, and whether a Colab T4 repeats the Kaggle scores. The first part of the notebook tests both.

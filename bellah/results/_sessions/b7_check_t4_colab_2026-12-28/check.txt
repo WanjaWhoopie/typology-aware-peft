@@ -1,0 +1,20 @@
+Machine check on Whoopie's Colab (Tesla T4), 28 December 2026. Copied from the notebook output; the original is in
+MyDrive/typology-aware-peft/rq2_pooled/b7_check_t4/ on Whoopie's Google Drive. GPU type, torch, CUDA, transformers, peft and
+data checksum all matched (check_machine.py lists only what differs).
+
+batch bellah/batches/b7_check_t4.txt: 1 of 1 commands finished in 0.27 h; failed: none; not started: none
+ner__lora__lora_lr3e-04__tsn__nall__sub1__seed4
+  best dev: 82.859 here, 82.201 logged, difference 0.658 points
+  test zul: 46.008 here, 46.597 logged, difference 0.589 points
+  test xho: 26.697 here, 30.133 logged, difference 3.436 points
+  test sna: 36.245 here, 36.828 logged, difference 0.584 points
+  test nya: 77.969 here, 78.077 logged, difference 0.108 points
+  test tsn: 88.506 here, 87.231 logged, difference 1.276 points
+  test kin: 62.248 here, 60.884 logged, difference 1.363 points
+  test lug: 77.721 here, 77.785 logged, difference 0.064 points
+  test swa: 79.969 here, 78.904 logged, difference 1.065 points
+  test yor: 56.118 here, 57.548 logged, difference 1.430 points
+  test hau: 59.389 here, 59.047 logged, difference 0.342 points
+  test wol: 60.639 here, 61.559 logged, difference 0.920 points
+  test twi: 64.460 here, 62.832 logged, difference 1.627 points
+CHECK FAILED
