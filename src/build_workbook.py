@@ -716,6 +716,60 @@ def s4_placement_sheet(wb, task):
     ws.freeze_panes = "C4"
 
 
+def s4_source_sheet(wb, task):
+    """RQ2 Step 4b, source language: the committed dev choices (results/s4_rq2/source_choices.json, seeds 1-3) and
+    the model checks of s4_dev_<task>. Test scores (seeds 4-5) are not read here."""
+    path = B / "s4_rq2" / "source_choices.json"
+    if not path.exists() or not (B / f"s4_dev_{task}").exists():
+        return
+    import json
+    c = json.loads(path.read_text())["tasks"][task]
+    langs = list(c["languages"])
+    name, metric = S3_TASKS[task]
+    ws = wb.create_sheet(f"S4 Source {name} (dev)")
+    rules = list(next(iter(c["languages"].values()))["predicted"])
+    out, bold = [], set()
+    for i, t in enumerate(langs):
+        x = c["languages"][t]
+        dev = [x["dev"].get(s) for s in langs]
+        bold.add((i, 2 + langs.index(x["own_best"])))
+        out.append([t, "non-Bantu" if t in S3_NONBANTU else ("Setswana" if t == "tsn" else "Bantu attached")] + dev
+                   + [x["own_best"], x["overall_best"], ", ".join(x["neighbours"])] + [x["predicted"][r] for r in rules])
+    r = table(ws, 1, ["target", "group"] + langs + ["own best", "overall best", "typology neighbours"]
+              + [f"predicted: {k.replace('_', ' ')}" for k in rules], out, [None, None] + ["0.00"] * len(langs),
+              title=f"{name}, RQ2 Step 4b (source language): zero-shot DEV {metric}, mean of seeds 1-3",
+              note="Rows: target language. Columns: the single source language the LoRA model was trained on (all data, "
+                   f"{rq2_tag(task)}). Bold: the target's best source on dev. Predictions are leave-one-out: a target's own "
+                   "dev scores play no part in its prediction. Source: bellah/results/s4_rq2/source_choices.json, written "
+                   "by rq2.py choose --part source and committed before any test score was opened. Overall ranking on dev: "
+                   + " > ".join(c["overall_ranking"]) + ".", bold=bold)
+    # how good is each rule's pick, on dev
+    summ = []
+    for k in ["own_best", "overall_best"] + rules:
+        picks = [c["languages"][t]["predicted"][k] if k in rules else c["languages"][t][k] for t in langs]
+        scores = [c["languages"][t]["dev"][p] for t, p in zip(langs, picks)]
+        hits = sum(p == c["languages"][t]["own_best"] for t, p in zip(langs, picks))
+        summ.append([k.replace("_", " "), np.mean(scores), np.mean(scores) - np.mean(
+            [c["languages"][t]["dev"][c["languages"][t]["own_best"]] for t in langs]), hits])
+    r = table(ws, r, ["rule", f"mean dev {metric} of its pick", "minus own best", "targets where it picks the own best"],
+              summ, [None, "0.00", "+0.00;-0.00", "0"],
+              title="Each rule's pick, scored on dev (mean over the 12 targets)",
+              note="Dev only, so this describes the choices; Gate B is judged on the test seeds 4-5 by rq2.py test.")
+    runs = read(B / f"s4_dev_{task}" / "runs.jsonl")
+    tr = [[x["seed"], x["src"], x["best_dev"] * 100, x["own_dev"] * 100, "yes" if x["own_dev_ok"] else "NO",
+           x["gpu"], x["git_commit"][:7]] for x in runs]
+    table(ws, r, ["seed", "source", "logged dev %", "rescored dev %", "matches", "GPU", "commit"], tr,
+          ["0", None, "0.00", "0.00"], title=f"Model check: every model rescored on its own dev set ({len(tr)} models)",
+          note=f"Source: s4_dev_{task}/runs.jsonl (batch b5_rq2_dev, Kaggle 2 x T4). "
+               f"Models failing the check: {sum(not x['own_dev_ok'] for x in runs)}.")
+    style_sheet(ws, {1: 10})
+    ws.freeze_panes = "C4"
+
+
+def rq2_tag(task):
+    return {"ner": "learning rate 3e-4", "pos": "learning rate 1e-3"}[task]
+
+
 def step3_sheets(wb):
     s3_languages_sheet(wb)
     s3_lr_sheet(wb)
@@ -727,6 +781,8 @@ def step3_sheets(wb):
     s3_runs_sheet(wb)
     for task in S3_TASKS:
         s4_placement_sheet(wb, task)
+    for task in S3_TASKS:
+        s4_source_sheet(wb, task)
 
 
 def main():
@@ -750,7 +806,9 @@ def main():
             ["S3 100 sentences", "Step 3: full vs LoRA with 100 training sentences, 3 seeds x 3 subsets"],
             ["S3 T4 repeats", "Step 3: NER seed 1 of yor/hau/wol/twi, L4 grid runs vs T4 repeats (b2f)"],
             ["S3 Runs", "Step 3: every training run, settings, GPU, commit"],
-            ["S4 Placement POS (dev)", "Step 4a: LoRA placement, zero-shot dev scores of seeds 1-3, choices; no test yet"]]
+            ["S4 Placement POS (dev)", "Step 4a: LoRA placement, zero-shot dev scores of seeds 1-3, choices; no test yet"],
+            ["S4 Source NER (dev)", "Step 4b: single source languages, 12x12 zero-shot dev scores of seeds 1-3, choices"],
+            ["S4 Source POS (dev)", "Step 4b: same for POS"]]
     r = table(ws, 1, ["tab", "contents"], tabs, title="Typology-aware PEFT: results workbook",
               note=f"Built {date.today().isoformat()} by src/build_workbook.py from the files in results/. "
                    "Generated: rebuild instead of editing. Interpretation lives in the .md files.")
