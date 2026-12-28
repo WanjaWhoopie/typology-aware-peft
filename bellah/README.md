@@ -463,7 +463,7 @@ Seeds 2–5 of the all-data baselines at the chosen rates (`preregistration.md`,
   - A full fine-tuning run frees its weights and optimizer before the next one starts, so three runs per command fit on a T4.
   - Every NER sample has at least 5 examples of each entity type, and no training sentence is in its dev sample.
 
-## RQ2 (27 Dec 2026; prepared, nothing run on a GPU yet)
+## RQ2 (from 27 Dec 2026)
 
 - **Rules:** `preregistration.md`, Section 7 (Gate B) and Section 11, item 8, written before any RQ2 score was computed or opened. Zero-shot is the only regime that passed Gate A, so both parts are judged there.
 - **Source language (4b), first stage:**
@@ -477,3 +477,22 @@ Seeds 2–5 of the all-data baselines at the chosen rates (`preregistration.md`,
   - `score_dev.py` repeated the logged dev score of all 144 test models exactly, and flagged a model whose weights had been changed.
   - On 8 invented data sets (4 per part, both tasks), `rq2.py` gave the same choices, predictions, limits and verdicts as a separately written version. It refused to open test scores before the choices were committed and after they were edited.
   - **Not checked:** the real peft library and the real model, which can't run on the laptop. The dev-score check covers this on the first model.
+
+### POS placement on Colab: batches b6_place_pos_seed1 to 5 (27 Dec 2026, run by Whoopie, commit 47d69d1, 1 x NVIDIA L4, fp16)
+
+- **Complete [Observed]:** 360 of 360 runs (6 placements x 12 training languages x 5 seeds), 4,320 test scores and 2,592 dev scores. 11.4 hours on the L4, up to 5.8 GB per run, no collapsed run. 71 runs ended at the 20-epoch limit instead of by early stopping.
+- **Checked before merging:** commands, commit, data checksum, library versions, learning rate and ranks are as planned. All 216 models of seeds 1–3 repeat their logged dev score. The merged files are identical to the zips.
+- **Adapters:** not in the zips. The only copy is on Whoopie's Google Drive.
+- **Choices, from dev scores of seeds 1–3 only** (`results/s4_rq2/placement_choices.json`, written 28 Dec by `rq2.py choose --part placement`; a separate calculation gives the same scores and best placements). Zero-shot dev accuracy, mean over the 12 target languages [Observed]:
+
+  | Placement | Uniform | Layers 1–8 | Layers 9–16 | Layers 17–24 | Attention only | Feed-forward only |
+  |---|---|---|---|---|---|---|
+  | Dev accuracy | 58.21 | 51.18 | 55.98 | 57.02 | 58.45 | **59.63** |
+
+  - Feed-forward only is the best placement of 11 of the 12 languages. isiXhosa prefers layers 17–24, in all three seeds.
+  - The typology, family and overall-best rules all predict feed-forward only for all 12 languages.
+- **What this already decides:** Gate B cannot pass for POS placement, whatever the test scores are.
+  - Condition 1 needs an advantage in at least 3 languages. Only isiXhosa's own choice differs from the overall best, so at most 1 language can have one.
+  - Condition 2 needs typology to score higher than family and the overall best. The three rules make the same predictions, so they get the same score.
+- **Still open:** the test scores of seeds 4 and 5. They will show whether feed-forward only also beats uniform LoRA on test. Commit the choices file first, then run `rq2.py test --part placement`.
+- **NER placement:** not run. From the POS times, about 73 hours on one L4 for all 5 seeds [Estimate].

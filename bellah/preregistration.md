@@ -328,3 +328,12 @@ Once agreed, this file is committed and every later change is dated here.
    - **Order:** POS first, then NER one seed at a time. The gate is computed for a task only when all 5 seeds are complete. An incomplete task is reported as not tested.
    - **Not saved:** subword predictions, because of their size (about 1 GB). Per-sentence counts and the adapters are kept.
    - **Attachment within Bantu:** the correlation of Section 7 uses the same option scores.
+
+**27 December 2026, 11:25 (Kigali time), while the dev-scoring run was still in Kaggle's queue:**
+
+9. **Test scores by source language appeared in a workbook before the choices were made.**
+   - **What happened:** commit 2d9d860 (Whoopie, 11:09) added the tabs "S3 Transfer NER" and "S3 Transfer POS" to `results/results.xlsx`. They show the test score of every source and target language, averaged over seeds 1–5, for LoRA and full fine-tuning, with the best source of each target in bold. Item 8 keeps these scores of seeds 4 and 5 closed until the choices are committed.
+   - **Order:** the rules of item 8 and the script that makes the choices were committed at 11:05 (b18bb61), before that commit. The tables may have been made earlier than they were committed, so the sentence in item 8 that no such comparison existed is true only as far as Bellah knew.
+   - **Who has seen them:** nobody, as reported by Bellah on 27 December. The tabs are written by a script (`src/build_workbook.py`), which Whoopie ran.
+   - **What does not change:** the rules of item 8 stay as committed. `bellah/src/rq2.py choose` makes the choices from the dev scores of seeds 1–3 alone and does not read the workbook or any test score.
+   - **From now on:** the two tabs stay closed until `source_choices.json` is committed. The paper's limitations or appendix will mention this.

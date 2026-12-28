@@ -1,0 +1,303 @@
+{
+ "part": "placement",
+ "dev_seeds": [
+  1,
+  2,
+  3
+ ],
+ "test_seeds": [
+  4,
+  5
+ ],
+ "rules": "preregistration.md, Section 7 (Gate B) and Section 11, item 8",
+ "tasks": {
+  "pos": {
+   "overall_ranking": [
+    "place_ffn",
+    "place_attn",
+    "place_uniform",
+    "place_L17-24",
+    "place_L9-16",
+    "place_L1-8"
+   ],
+   "languages": {
+    "zul": {
+     "own_best": "place_ffn",
+     "overall_best": "place_ffn",
+     "neighbours": [
+      "xho",
+      "sna",
+      "nya"
+     ],
+     "predicted": {
+      "typology": "place_ffn",
+      "family": "place_ffn",
+      "overall": "place_ffn",
+      "covariates": "place_ffn"
+     },
+     "dev": {
+      "place_uniform": 60.568,
+      "place_L1-8": 54.516,
+      "place_L9-16": 57.248,
+      "place_L17-24": 61.024,
+      "place_attn": 60.886,
+      "place_ffn": 61.359
+     }
+    },
+    "xho": {
+     "own_best": "place_L17-24",
+     "overall_best": "place_ffn",
+     "neighbours": [
+      "zul",
+      "sna",
+      "nya"
+     ],
+     "predicted": {
+      "typology": "place_ffn",
+      "family": "place_ffn",
+      "overall": "place_ffn",
+      "covariates": "place_ffn"
+     },
+     "dev": {
+      "place_uniform": 58.752,
+      "place_L1-8": 54.711,
+      "place_L9-16": 55.803,
+      "place_L17-24": 60.504,
+      "place_attn": 58.97,
+      "place_ffn": 58.783
+     }
+    },
+    "sna": {
+     "own_best": "place_ffn",
+     "overall_best": "place_ffn",
+     "neighbours": [
+      "zul",
+      "xho",
+      "nya"
+     ],
+     "predicted": {
+      "typology": "place_ffn",
+      "family": "place_ffn",
+      "overall": "place_ffn",
+      "covariates": "place_ffn"
+     },
+     "dev": {
+      "place_uniform": 61.915,
+      "place_L1-8": 55.593,
+      "place_L9-16": 59.665,
+      "place_L17-24": 60.979,
+      "place_attn": 61.793,
+      "place_ffn": 63.062
+     }
+    },
+    "nya": {
+     "own_best": "place_ffn",
+     "overall_best": "place_ffn",
+     "neighbours": [
+      "kin",
+      "lug",
+      "swa"
+     ],
+     "predicted": {
+      "typology": "place_ffn",
+      "family": "place_ffn",
+      "overall": "place_ffn",
+      "covariates": "place_ffn"
+     },
+     "dev": {
+      "place_uniform": 60.251,
+      "place_L1-8": 54.143,
+      "place_L9-16": 57.967,
+      "place_L17-24": 59.271,
+      "place_attn": 60.924,
+      "place_ffn": 61.244
+     }
+    },
+    "tsn": {
+     "own_best": "place_ffn",
+     "overall_best": "place_ffn",
+     "neighbours": [
+      "swa",
+      "lug",
+      "kin"
+     ],
+     "predicted": {
+      "typology": "place_ffn",
+      "family": "place_ffn",
+      "overall": "place_ffn",
+      "covariates": "place_ffn"
+     },
+     "dev": {
+      "place_uniform": 52.091,
+      "place_L1-8": 44.442,
+      "place_L9-16": 49.095,
+      "place_L17-24": 50.273,
+      "place_attn": 51.891,
+      "place_ffn": 53.43
+     }
+    },
+    "kin": {
+     "own_best": "place_ffn",
+     "overall_best": "place_ffn",
+     "neighbours": [
+      "nya",
+      "lug",
+      "swa"
+     ],
+     "predicted": {
+      "typology": "place_ffn",
+      "family": "place_ffn",
+      "overall": "place_ffn",
+      "covariates": "place_ffn"
+     },
+     "dev": {
+      "place_uniform": 66.265,
+      "place_L1-8": 60.857,
+      "place_L9-16": 63.947,
+      "place_L17-24": 65.055,
+      "place_attn": 65.984,
+      "place_ffn": 68.116
+     }
+    },
+    "lug": {
+     "own_best": "place_ffn",
+     "overall_best": "place_ffn",
+     "neighbours": [
+      "kin",
+      "nya",
+      "swa"
+     ],
+     "predicted": {
+      "typology": "place_ffn",
+      "family": "place_ffn",
+      "overall": "place_ffn",
+      "covariates": "place_ffn"
+     },
+     "dev": {
+      "place_uniform": 57.047,
+      "place_L1-8": 51.421,
+      "place_L9-16": 55.876,
+      "place_L17-24": 56.796,
+      "place_attn": 57.764,
+      "place_ffn": 59.113
+     }
+    },
+    "swa": {
+     "own_best": "place_ffn",
+     "overall_best": "place_ffn",
+     "neighbours": [
+      "tsn",
+      "lug",
+      "kin"
+     ],
+     "predicted": {
+      "typology": "place_ffn",
+      "family": "place_ffn",
+      "overall": "place_ffn",
+      "covariates": "place_ffn"
+     },
+     "dev": {
+      "place_uniform": 56.687,
+      "place_L1-8": 51.171,
+      "place_L9-16": 55.171,
+      "place_L17-24": 55.345,
+      "place_attn": 56.177,
+      "place_ffn": 57.253
+     }
+    },
+    "yor": {
+     "own_best": "place_ffn",
+     "overall_best": "place_ffn",
+     "neighbours": [
+      "hau",
+      "wol",
+      "tsn"
+     ],
+     "predicted": {
+      "typology": "place_ffn",
+      "family": "place_ffn",
+      "overall": "place_ffn",
+      "covariates": "place_L17-24"
+     },
+     "dev": {
+      "place_uniform": 55.73,
+      "place_L1-8": 44.548,
+      "place_L9-16": 52.236,
+      "place_L17-24": 51.909,
+      "place_attn": 56.359,
+      "place_ffn": 58.366
+     }
+    },
+    "hau": {
+     "own_best": "place_ffn",
+     "overall_best": "place_ffn",
+     "neighbours": [
+      "wol",
+      "yor",
+      "tsn"
+     ],
+     "predicted": {
+      "typology": "place_ffn",
+      "family": "place_ffn",
+      "overall": "place_ffn",
+      "covariates": "place_ffn"
+     },
+     "dev": {
+      "place_uniform": 57.281,
+      "place_L1-8": 50.236,
+      "place_L9-16": 55.626,
+      "place_L17-24": 55.792,
+      "place_attn": 57.51,
+      "place_ffn": 58.467
+     }
+    },
+    "wol": {
+     "own_best": "place_ffn",
+     "overall_best": "place_ffn",
+     "neighbours": [
+      "tsn",
+      "hau",
+      "yor"
+     ],
+     "predicted": {
+      "typology": "place_ffn",
+      "family": "place_ffn",
+      "overall": "place_ffn",
+      "covariates": "place_ffn"
+     },
+     "dev": {
+      "place_uniform": 59.274,
+      "place_L1-8": 48.474,
+      "place_L9-16": 56.402,
+      "place_L17-24": 55.574,
+      "place_attn": 59.499,
+      "place_ffn": 61.044
+     }
+    },
+    "twi": {
+     "own_best": "place_ffn",
+     "overall_best": "place_ffn",
+     "neighbours": [
+      "swa",
+      "tsn",
+      "lug"
+     ],
+     "predicted": {
+      "typology": "place_ffn",
+      "family": "place_ffn",
+      "overall": "place_ffn",
+      "covariates": "place_ffn"
+     },
+     "dev": {
+      "place_uniform": 52.716,
+      "place_L1-8": 44.007,
+      "place_L9-16": 52.71,
+      "place_L17-24": 51.739,
+      "place_attn": 53.69,
+      "place_ffn": 55.282
+     }
+    }
+   }
+  }
+ }
+}
