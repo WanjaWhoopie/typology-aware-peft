@@ -494,5 +494,41 @@ Seeds 2–5 of the all-data baselines at the chosen rates (`preregistration.md`,
 - **What this already decides:** Gate B cannot pass for POS placement, whatever the test scores are.
   - Condition 1 needs an advantage in at least 3 languages. Only isiXhosa's own choice differs from the overall best, so at most 1 language can have one.
   - Condition 2 needs typology to score higher than family and the overall best. The three rules make the same predictions, so they get the same score.
-- **Still open:** the test scores of seeds 4 and 5. They will show whether feed-forward only also beats uniform LoRA on test. Commit the choices file first, then run `rq2.py test --part placement`.
+- **Test on seeds 4 and 5** (28 Dec, `rq2.py test --part placement`, after the choices were pushed in 54060b3; `results/s4_rq2/placement_test.json`; a separate calculation agrees) [Observed]:
+  - **Gate B does not pass for POS placement.** Condition 1: no language gains more than the noise limit (1.29 points) from its own choice; 3 are needed. isiXhosa's own choice scores 0.13 below feed-forward only. Condition 2: typology, family and overall best all score 60.31.
+  - Zero-shot test accuracy, mean over the 12 target languages:
+
+    | Placement | Uniform | Layers 1–8 | Layers 9–16 | Layers 17–24 | Attention only | Feed-forward only |
+    |---|---|---|---|---|---|---|
+    | Zero-shot | 58.62 | 51.63 | 56.28 | 57.29 | 59.05 | **60.31** |
+    | In-language | 90.75 | 90.27 | 89.89 | 89.79 | 90.90 | 90.81 |
+
+  - Feed-forward only beats uniform LoRA by 1.69 points, in all 12 languages and in both seeds (1.54 and 1.83). Exact sign-flip test over the 12 languages: p = 0.0005, or 0.002 after Holm over the five comparisons with uniform. **This significance test was not in the plan, so it is exploratory.** The choice of feed-forward only was made on dev and fixed before.
+  - In scale: the POS room to improve in transfer is 32.13 points (T4 runs), so the gain recovers about 5% of it.
+  - Learning rates were tuned for uniform LoRA only.
 - **NER placement:** not run. From the POS times, about 73 hours on one L4 for all 5 seeds [Estimate].
+
+### Source languages: dev scores and choices, batch b5_rq2_dev on Kaggle (27–28 Dec 2026, version 10, commit 47d69d1, 2 x Tesla T4, fp16)
+
+- **Complete [Observed]:** 8 of 8 commands in 29 minutes. The 72 all-data LoRA models of seeds 1–3 were scored on all 12 dev sets (432 scores per task). Every model repeats its logged dev score exactly. Merged into `results/s4_dev_ner` and `results/s4_dev_pos`.
+- **Choices, from dev scores only** (`results/s4_rq2/source_choices.json`, written 28 Dec by `rq2.py choose --part source`; a separately written version gives the same choices, predictions and rankings) [Observed]:
+
+  | | NER | POS |
+  |---|---|---|
+  | Overall-best source (runner-up) | chiShona (isiZulu) | chiShona (Luganda) |
+  | Languages whose own best source differs from the overall best | 9 of 12 | 7 of 12 |
+  | Languages with the same best source in all three seeds | 5 of 12 | 7 of 12 |
+  | Typology rule names the language's own best source | 2 of 12 | 2 of 12 |
+  | Family rule names the language's own best source | 0 of 12 | 4 of 12 |
+
+- **Dev scores of the rules**, seeds 1–3, for orientation only. They are not the test and decide nothing [Observed]:
+
+  | Source chosen by | NER (F1) | POS (accuracy) |
+  |---|---|---|
+  | Typology | 73.98 | 63.42 |
+  | Family | 61.65 | 66.40 |
+  | Overall best | 70.52 | 65.43 |
+  | The language's own best on dev | 76.94 | 69.10 |
+  | Mean of all 11 sources | 64.25 | 58.35 |
+
+- **Next:** commit and push `source_choices.json`, then run `rq2.py test --part source`. The test scores of seeds 4 and 5 by source language are still closed.

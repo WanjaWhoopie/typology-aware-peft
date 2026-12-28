@@ -1,0 +1,759 @@
+{
+ "part": "source",
+ "dev_seeds": [
+  1,
+  2,
+  3
+ ],
+ "test_seeds": [
+  4,
+  5
+ ],
+ "rules": "preregistration.md, Section 7 (Gate B) and Section 11, item 8",
+ "tasks": {
+  "ner": {
+   "overall_ranking": [
+    "sna",
+    "zul",
+    "yor",
+    "xho",
+    "kin",
+    "nya",
+    "tsn",
+    "lug",
+    "hau",
+    "swa",
+    "wol",
+    "twi"
+   ],
+   "languages": {
+    "zul": {
+     "own_best": "xho",
+     "overall_best": "sna",
+     "neighbours": [
+      "xho",
+      "sna",
+      "nya"
+     ],
+     "predicted": {
+      "typology": "sna",
+      "family": "swa",
+      "overall": "sna",
+      "covariates": "xho",
+      "nearest_language": "xho",
+      "entity_overlap": "xho"
+     },
+     "dev": {
+      "xho": 82.864,
+      "sna": 77.348,
+      "nya": 35.958,
+      "tsn": 43.277,
+      "kin": 40.027,
+      "lug": 31.311,
+      "swa": 28.84,
+      "yor": 51.096,
+      "hau": 35.602,
+      "wol": 33.187,
+      "twi": 31.894
+     }
+    },
+    "xho": {
+     "own_best": "sna",
+     "overall_best": "sna",
+     "neighbours": [
+      "zul",
+      "sna",
+      "nya"
+     ],
+     "predicted": {
+      "typology": "sna",
+      "family": "swa",
+      "overall": "sna",
+      "covariates": "sna",
+      "nearest_language": "zul",
+      "entity_overlap": "zul"
+     },
+     "dev": {
+      "zul": 80.741,
+      "sna": 81.648,
+      "nya": 36.843,
+      "tsn": 46.483,
+      "kin": 41.116,
+      "lug": 34.816,
+      "swa": 33.874,
+      "yor": 46.747,
+      "hau": 36.037,
+      "wol": 36.498,
+      "twi": 34.271
+     }
+    },
+    "sna": {
+     "own_best": "zul",
+     "overall_best": "zul",
+     "neighbours": [
+      "zul",
+      "xho",
+      "nya"
+     ],
+     "predicted": {
+      "typology": "xho",
+      "family": "swa",
+      "overall": "yor",
+      "covariates": "xho",
+      "nearest_language": "zul",
+      "entity_overlap": "twi"
+     },
+     "dev": {
+      "zul": 82.952,
+      "xho": 80.166,
+      "nya": 43.439,
+      "tsn": 44.995,
+      "kin": 42.171,
+      "lug": 40.985,
+      "swa": 39.33,
+      "yor": 46.97,
+      "hau": 42.538,
+      "wol": 39.749,
+      "twi": 37.284
+     }
+    },
+    "nya": {
+     "own_best": "swa",
+     "overall_best": "sna",
+     "neighbours": [
+      "kin",
+      "lug",
+      "swa"
+     ],
+     "predicted": {
+      "typology": "yor",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "zul",
+      "nearest_language": "kin",
+      "entity_overlap": "swa"
+     },
+     "dev": {
+      "zul": 73.228,
+      "xho": 73.866,
+      "sna": 79.647,
+      "tsn": 77.76,
+      "kin": 80.082,
+      "lug": 77.124,
+      "swa": 81.02,
+      "yor": 79.186,
+      "hau": 73.018,
+      "wol": 76.682,
+      "twi": 77.96
+     }
+    },
+    "tsn": {
+     "own_best": "swa",
+     "overall_best": "sna",
+     "neighbours": [
+      "swa",
+      "lug",
+      "kin"
+     ],
+     "predicted": {
+      "typology": "sna",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "lug",
+      "nearest_language": "swa",
+      "entity_overlap": "zul"
+     },
+     "dev": {
+      "zul": 64.263,
+      "xho": 64.337,
+      "sna": 74.527,
+      "nya": 73.685,
+      "kin": 75.86,
+      "lug": 74.286,
+      "swa": 76.419,
+      "yor": 71.337,
+      "hau": 72.28,
+      "wol": 70.904,
+      "twi": 74.181
+     }
+    },
+    "kin": {
+     "own_best": "yor",
+     "overall_best": "sna",
+     "neighbours": [
+      "nya",
+      "lug",
+      "swa"
+     ],
+     "predicted": {
+      "typology": "swa",
+      "family": "swa",
+      "overall": "sna",
+      "covariates": "swa",
+      "nearest_language": "nya",
+      "entity_overlap": "swa"
+     },
+     "dev": {
+      "zul": 64.774,
+      "xho": 66.132,
+      "sna": 69.646,
+      "nya": 72.533,
+      "tsn": 68.337,
+      "lug": 74.634,
+      "swa": 70.945,
+      "yor": 78.425,
+      "hau": 71.557,
+      "wol": 71.209,
+      "twi": 69.165
+     }
+    },
+    "lug": {
+     "own_best": "swa",
+     "overall_best": "sna",
+     "neighbours": [
+      "kin",
+      "nya",
+      "swa"
+     ],
+     "predicted": {
+      "typology": "yor",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "yor",
+      "nearest_language": "kin",
+      "entity_overlap": "swa"
+     },
+     "dev": {
+      "zul": 71.673,
+      "xho": 74.06,
+      "sna": 81.96,
+      "nya": 84.973,
+      "tsn": 83.311,
+      "kin": 83.57,
+      "swa": 85.397,
+      "yor": 82.693,
+      "hau": 83.154,
+      "wol": 80.709,
+      "twi": 78.957
+     }
+    },
+    "swa": {
+     "own_best": "sna",
+     "overall_best": "sna",
+     "neighbours": [
+      "tsn",
+      "lug",
+      "kin"
+     ],
+     "predicted": {
+      "typology": "kin",
+      "family": "kin",
+      "overall": "sna",
+      "covariates": "kin",
+      "nearest_language": "tsn",
+      "entity_overlap": "kin"
+     },
+     "dev": {
+      "zul": 67.107,
+      "xho": 63.652,
+      "sna": 80.563,
+      "nya": 79.043,
+      "tsn": 80.014,
+      "kin": 75.697,
+      "lug": 78.797,
+      "yor": 77.168,
+      "hau": 72.3,
+      "wol": 74.54,
+      "twi": 79.156
+     }
+    },
+    "yor": {
+     "own_best": "kin",
+     "overall_best": "sna",
+     "neighbours": [
+      "hau",
+      "wol",
+      "tsn"
+     ],
+     "predicted": {
+      "typology": "kin",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "zul",
+      "nearest_language": "hau",
+      "entity_overlap": "hau"
+     },
+     "dev": {
+      "zul": 59.542,
+      "xho": 59.975,
+      "sna": 62.47,
+      "nya": 62.781,
+      "tsn": 52.994,
+      "kin": 62.917,
+      "lug": 62.48,
+      "swa": 57.628,
+      "hau": 61.395,
+      "wol": 61.169,
+      "twi": 59.173
+     }
+    },
+    "hau": {
+     "own_best": "kin",
+     "overall_best": "sna",
+     "neighbours": [
+      "wol",
+      "yor",
+      "tsn"
+     ],
+     "predicted": {
+      "typology": "yor",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "swa",
+      "nearest_language": "wol",
+      "entity_overlap": "yor"
+     },
+     "dev": {
+      "zul": 62.591,
+      "xho": 59.19,
+      "sna": 58.845,
+      "nya": 61.863,
+      "tsn": 60.825,
+      "kin": 70.213,
+      "lug": 63.637,
+      "swa": 62.24,
+      "yor": 67.942,
+      "wol": 61.443,
+      "twi": 55.586
+     }
+    },
+    "wol": {
+     "own_best": "yor",
+     "overall_best": "sna",
+     "neighbours": [
+      "tsn",
+      "hau",
+      "yor"
+     ],
+     "predicted": {
+      "typology": "kin",
+      "family": "kin",
+      "overall": "sna",
+      "covariates": "swa",
+      "nearest_language": "tsn",
+      "entity_overlap": "yor"
+     },
+     "dev": {
+      "zul": 68.17,
+      "xho": 64.547,
+      "sna": 66.905,
+      "nya": 70.477,
+      "tsn": 67.18,
+      "kin": 69.867,
+      "lug": 68.513,
+      "swa": 69.883,
+      "yor": 73.699,
+      "hau": 72.827,
+      "twi": 66.433
+     }
+    },
+    "twi": {
+     "own_best": "lug",
+     "overall_best": "sna",
+     "neighbours": [
+      "swa",
+      "tsn",
+      "lug"
+     ],
+     "predicted": {
+      "typology": "swa",
+      "family": "kin",
+      "overall": "sna",
+      "covariates": "swa",
+      "nearest_language": "swa",
+      "entity_overlap": "swa"
+     },
+     "dev": {
+      "zul": 62.248,
+      "xho": 58.773,
+      "sna": 65.743,
+      "nya": 65.715,
+      "tsn": 59.842,
+      "kin": 63.744,
+      "lug": 67.104,
+      "swa": 64.766,
+      "yor": 64.483,
+      "hau": 63.697,
+      "wol": 60.623
+     }
+    }
+   }
+  },
+  "pos": {
+   "overall_ranking": [
+    "sna",
+    "lug",
+    "kin",
+    "nya",
+    "zul",
+    "twi",
+    "xho",
+    "yor",
+    "swa",
+    "tsn",
+    "wol",
+    "hau"
+   ],
+   "languages": {
+    "zul": {
+     "own_best": "xho",
+     "overall_best": "sna",
+     "neighbours": [
+      "xho",
+      "sna",
+      "nya"
+     ],
+     "predicted": {
+      "typology": "nya",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "lug",
+      "nearest_language": "xho"
+     },
+     "dev": {
+      "xho": 71.842,
+      "sna": 67.352,
+      "nya": 62.582,
+      "tsn": 51.028,
+      "kin": 68.457,
+      "lug": 66.485,
+      "swa": 64.596,
+      "yor": 55.532,
+      "hau": 50.678,
+      "wol": 48.342,
+      "twi": 58.484
+     }
+    },
+    "xho": {
+     "own_best": "zul",
+     "overall_best": "sna",
+     "neighbours": [
+      "zul",
+      "sna",
+      "nya"
+     ],
+     "predicted": {
+      "typology": "kin",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "kin",
+      "nearest_language": "zul"
+     },
+     "dev": {
+      "zul": 75.665,
+      "sna": 63.977,
+      "nya": 64.146,
+      "tsn": 50.289,
+      "kin": 64.075,
+      "lug": 60.47,
+      "swa": 61.893,
+      "yor": 50.711,
+      "hau": 47.754,
+      "wol": 46.402,
+      "twi": 61.02
+     }
+    },
+    "sna": {
+     "own_best": "lug",
+     "overall_best": "lug",
+     "neighbours": [
+      "zul",
+      "xho",
+      "nya"
+     ],
+     "predicted": {
+      "typology": "xho",
+      "family": "lug",
+      "overall": "kin",
+      "covariates": "xho",
+      "nearest_language": "zul"
+     },
+     "dev": {
+      "zul": 60.197,
+      "xho": 59.429,
+      "nya": 70.861,
+      "tsn": 57.509,
+      "kin": 66.067,
+      "lug": 80.3,
+      "swa": 61.704,
+      "yor": 58.989,
+      "hau": 49.963,
+      "wol": 53.333,
+      "twi": 60.384
+     }
+    },
+    "nya": {
+     "own_best": "sna",
+     "overall_best": "sna",
+     "neighbours": [
+      "kin",
+      "lug",
+      "swa"
+     ],
+     "predicted": {
+      "typology": "swa",
+      "family": "lug",
+      "overall": "sna",
+      "covariates": "swa",
+      "nearest_language": "kin"
+     },
+     "dev": {
+      "zul": 64.066,
+      "xho": 67.177,
+      "sna": 71.208,
+      "tsn": 54.622,
+      "kin": 64.265,
+      "lug": 68.67,
+      "swa": 64.999,
+      "yor": 50.056,
+      "hau": 47.53,
+      "wol": 49.621,
+      "twi": 60.159
+     }
+    },
+    "tsn": {
+     "own_best": "yor",
+     "overall_best": "sna",
+     "neighbours": [
+      "swa",
+      "lug",
+      "kin"
+     ],
+     "predicted": {
+      "typology": "lug",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "wol",
+      "nearest_language": "swa"
+     },
+     "dev": {
+      "zul": 50.389,
+      "xho": 50.997,
+      "sna": 55.82,
+      "nya": 53.324,
+      "kin": 51.654,
+      "lug": 53.834,
+      "swa": 43.085,
+      "yor": 57.896,
+      "hau": 48.217,
+      "wol": 55.496,
+      "twi": 51.346
+     }
+    },
+    "kin": {
+     "own_best": "swa",
+     "overall_best": "sna",
+     "neighbours": [
+      "nya",
+      "lug",
+      "swa"
+     ],
+     "predicted": {
+      "typology": "sna",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "sna",
+      "nearest_language": "nya"
+     },
+     "dev": {
+      "zul": 69.559,
+      "xho": 69.684,
+      "sna": 71.295,
+      "nya": 71.749,
+      "tsn": 56.583,
+      "lug": 68.629,
+      "swa": 72.796,
+      "yor": 61.182,
+      "hau": 63.188,
+      "wol": 55.492,
+      "twi": 70.094
+     }
+    },
+    "lug": {
+     "own_best": "sna",
+     "overall_best": "sna",
+     "neighbours": [
+      "kin",
+      "nya",
+      "swa"
+     ],
+     "predicted": {
+      "typology": "sna",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "zul",
+      "nearest_language": "kin"
+     },
+     "dev": {
+      "zul": 52.677,
+      "xho": 52.271,
+      "sna": 80.144,
+      "nya": 65.854,
+      "tsn": 49.428,
+      "kin": 68.652,
+      "swa": 58.8,
+      "yor": 54.452,
+      "hau": 46.27,
+      "wol": 44.856,
+      "twi": 57.04
+     }
+    },
+    "swa": {
+     "own_best": "lug",
+     "overall_best": "sna",
+     "neighbours": [
+      "tsn",
+      "lug",
+      "kin"
+     ],
+     "predicted": {
+      "typology": "yor",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "wol",
+      "nearest_language": "tsn"
+     },
+     "dev": {
+      "zul": 57.925,
+      "xho": 54.86,
+      "sna": 62.431,
+      "nya": 61.645,
+      "tsn": 50.45,
+      "kin": 62.37,
+      "lug": 62.519,
+      "yor": 53.244,
+      "hau": 52.467,
+      "wol": 48.424,
+      "twi": 55.786
+     }
+    },
+    "yor": {
+     "own_best": "sna",
+     "overall_best": "sna",
+     "neighbours": [
+      "hau",
+      "wol",
+      "tsn"
+     ],
+     "predicted": {
+      "typology": "wol",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "xho",
+      "nearest_language": "hau"
+     },
+     "dev": {
+      "zul": 55.853,
+      "xho": 50.793,
+      "sna": 62.29,
+      "nya": 54.872,
+      "tsn": 57.929,
+      "kin": 58.178,
+      "lug": 61.099,
+      "swa": 42.328,
+      "hau": 57.704,
+      "wol": 61.847,
+      "twi": 57.382
+     }
+    },
+    "hau": {
+     "own_best": "wol",
+     "overall_best": "sna",
+     "neighbours": [
+      "wol",
+      "yor",
+      "tsn"
+     ],
+     "predicted": {
+      "typology": "yor",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "yor",
+      "nearest_language": "wol"
+     },
+     "dev": {
+      "zul": 54.785,
+      "xho": 53.673,
+      "sna": 59.81,
+      "nya": 56.039,
+      "tsn": 58.129,
+      "kin": 59.899,
+      "lug": 57.533,
+      "swa": 49.964,
+      "yor": 62.291,
+      "wol": 62.985,
+      "twi": 55.505
+     }
+    },
+    "wol": {
+     "own_best": "yor",
+     "overall_best": "sna",
+     "neighbours": [
+      "tsn",
+      "hau",
+      "yor"
+     ],
+     "predicted": {
+      "typology": "yor",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "sna",
+      "nearest_language": "tsn"
+     },
+     "dev": {
+      "zul": 50.766,
+      "xho": 50.448,
+      "sna": 64.03,
+      "nya": 59.602,
+      "tsn": 63.023,
+      "kin": 64.26,
+      "lug": 65.393,
+      "swa": 50.159,
+      "yor": 70.799,
+      "hau": 60.483,
+      "twi": 58.439
+     }
+    },
+    "twi": {
+     "own_best": "sna",
+     "overall_best": "sna",
+     "neighbours": [
+      "swa",
+      "tsn",
+      "lug"
+     ],
+     "predicted": {
+      "typology": "lug",
+      "family": "sna",
+      "overall": "sna",
+      "covariates": "swa",
+      "nearest_language": "swa"
+     },
+     "dev": {
+      "zul": 52.278,
+      "xho": 55.98,
+      "sna": 60.721,
+      "nya": 60.313,
+      "tsn": 55.193,
+      "kin": 56.854,
+      "lug": 56.495,
+      "swa": 48.849,
+      "yor": 47.557,
+      "hau": 43.175,
+      "wol": 48.878
+     }
+    }
+   }
+  }
+ }
+}
