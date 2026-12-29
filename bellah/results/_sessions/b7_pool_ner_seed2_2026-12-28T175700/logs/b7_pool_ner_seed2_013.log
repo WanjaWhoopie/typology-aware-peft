@@ -1,0 +1,20 @@
+1 models to score (11 already finished) from /kaggle/working/bellah_results/s4_pool_ner_seed2
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]Loading weights:  63%|██████▎   | 244/389 [00:00<00:00, 2435.32it/s]Loading weights: 100%|██████████| 389/389 [00:00<00:00, 2494.48it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: Davlan/afro-xlmr-large-76L
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.layer_norm.weight | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+lm_head.bias              | UNEXPECTED | 
+classifier.bias           | MISSING    | 
+classifier.weight         | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+/usr/local/lib/python3.13/dist-packages/peft/import_utils.py:195: UserWarning: Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported. torchao support in PEFT is disabled; if you want to use a torchao-quantized model with PEFT, please upgrade torchao.
+  warnings.warn(
+[1/1] ner__lora__pool_lr3e-04__zul+xho+sna+nya+tsn+kin+lug+swa+yor+hau+wol__n517__sub1__seed2: own dev 0.84775, logged 0.84775; 9s
+Done. Dev scores in /kaggle/working/bellah_results/s4_pool_dev_ner_seed2

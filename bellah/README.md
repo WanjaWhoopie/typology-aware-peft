@@ -570,7 +570,7 @@ Results in `results/s4_rq2/source_test.json`. A separate calculation gives the s
 - **Likely reason (exploratory):** only these three languages attach a lowercase prefix to names (40–61% of entity mentions, under 1% in the other nine). NER transfer among the three averages 82.2 F1, against 39.0 from the other nine languages. Prefixed names is one of the four features of the typology rule.
 - **Limitation:** the prefixed-name share is measured on labelled NER training data, so this rule is not free of target-language labels. Step 6 (raw text) was meant to test that.
 
-### Pooled source languages, NER: batches prepared (28 Dec 2026, not run yet)
+### Pooled source languages, NER: seeds 1 and 2 trained, seeds 3 to 5 not run yet (29 Dec 2026)
 
 The second stage of 4b (`preregistration.md`, Section 11, items 8 and 10). 4b passes for NER only if this stage passes too.
 
@@ -580,6 +580,9 @@ The second stage of 4b (`preregistration.md`, Section 11, items 8 and 10). 4b pa
   - **Kaggle does repeat itself:** the POS Swahili runs of 17 and 19 December (LoRA 3e-4 and full 2e-5, seed 1, two sessions) have the same dev score in every epoch both ran and the same test scores. This was not checked for NER.
   - **Size of the gap:** 1.07 points on average over the 12 test sets, against 2.10 between two Kaggle seeds of the same model. It has no clear direction (mean −0.12). This is one run only.
   - **Cause:** not known. The runs do not log the processor or the GPU driver.
+- **Seeds 1 and 2 are trained and merged (28 Dec) [Observed]:** 24 of 24 runs finished on Kaggle's T4 x2 at commit a807a13, seed 1 by Bellah and seed 2 by Whoopie. A run took 26 to 32 minutes. Settings, versions, data and saved weights all match the plan. Test scores have not been compared.
+  - **Dev scores:** seed 2 is scored on dev, and all 12 models repeat their logged score exactly. Seed 1 is not scored yet: its session had a limit of 2.9 h, set before the run, and the training took 3.04 h. `b7_pool_dev_ner_seed1` does this in a short session of its own.
+  - **Epoch limit:** the best epoch was the last one (20) in 7 of 24 pooled runs, against 6 of 48 single-source LoRA runs (seeds 2–5). Some pooled models may therefore still have been improving. Epochs 16 to 20 added 0.34 points on average to the dev score they are selected on (at most 1.11). The limit stays at 20, as item 10 fixes; this belongs in the paper's limitations.
 - **After the runs:**
   1. Merge the zips with `run_batch.py merge`.
   2. `rq2.py choose --part pooled`, then commit `results/s4_rq2/pooled_choices.json`.

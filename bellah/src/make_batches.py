@@ -16,7 +16,8 @@
                   on Colab L4s (Section 11, item 8)
   b7_pool_ner_*   RQ2, source, second stage: LoRA trained on the other 11 languages together, for each of the 12 target
                   languages, one batch per seed, on T4s (Section 11, items 8 and 10). b7_check_t4 repeats one Kaggle
-                  run first, to show that the machine gives the same scores
+                  run first, to show that the machine gives the same scores. b7_pool_dev_ner_seed1 scores seed 1 on dev
+                  in its own session, because the time limit stopped the training session before that command
 
 b2e_lr_ner (the last two grid runs, swa LoRA) was copied by hand from b2b_lr_ner and is not written here.
 
@@ -204,6 +205,13 @@ def main():
             + (["# 12 models on their target's dev set. On two GPUs, run the batch twice: it can start before the last model",
                 "# is trained."] if seed <= 3 else []),
             pool_lines("ner", seed), est="# [Estimate] about 5.5 hours on one T4, or 3 hours on Kaggle's two T4s")
+    write("b7_pool_dev_ner_seed1", [
+        "# RQ2, pooled sources, NER, seed 1: dev scores only (29 Dec 2026), on Kaggle's GPU T4 x2. The training session",
+        "# (28 Dec) reached its time limit before the last command of b7_pool_ner_seed1, which is this one. Attach the",
+        "# output of that session, or a private dataset with its s4_pool_ner_seed1 folder. No training, no test scores.",
+        "# Run the batch twice, in case the command dies at start-up: finished models are skipped."],
+        [pool_lines("ner", 1)[-1].replace("{ROOT}/s4_pool_ner_seed1 ", '"/kaggle/input/**/s4_pool_ner_seed1" ')],
+        est="# [Estimate] about 10 minutes, with the set-up")
 
 
 if __name__ == "__main__":

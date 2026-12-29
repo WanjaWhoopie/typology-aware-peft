@@ -1,0 +1,8 @@
+# RQ2, pooled sources, NER, seed 1: dev scores only (29 Dec 2026), on Kaggle's GPU T4 x2. The training session
+# (28 Dec) reached its time limit before the last command of b7_pool_ner_seed1, which is this one. Attach the
+# output of that session, or a private dataset with its s4_pool_ner_seed1 folder. No training, no test scores.
+# Run the batch twice, in case the command dies at start-up: finished models are skipped.
+# [Estimate] about 10 minutes, with the set-up
+# 1 commands. Written by bellah/src/make_batches.py.
+
+python bellah/src/score_dev.py --task ner --runs_dir "/kaggle/input/**/s4_pool_ner_seed1" --seeds 1 --out {ROOT}/s4_pool_dev_ner_seed1
