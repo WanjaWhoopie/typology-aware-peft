@@ -7,7 +7,7 @@
   b2f_seed1_t4    the chosen-rate NER runs of yor, hau, wol and twi repeated on T4s, because b2c ran on an L4 and
                   every other language on T4s (Section 11, items 5 and 6)
   b3_seed2 .. 5   seeds 2-5 of the all-data baselines at the chosen rates: full fine-tuning and LoRA, NER and POS,
-                  12 languages, one Kaggle session per seed (Section 11, item 3). AdaLoRA's seeds come later
+                  12 languages, one Kaggle session per seed (Section 11, item 3). AdaLoRA's seeds are in b8
   b4_n100_seed1 .. 3  100 training sentences: full fine-tuning and LoRA, NER and POS, 12 languages, 3 subsets, one
                   Kaggle session per seed (Section 11, item 7: up to 100 epochs, patience 20)
   b5_rq2_dev      RQ2, source: dev scores of the 72 all-data LoRA models of seeds 1-3 (Section 11, item 8). Kaggle T4s,
@@ -17,13 +17,16 @@
   b7_pool_ner_*   RQ2, source, second stage: LoRA trained on the other 11 languages together, for each of the 12 target
                   languages, one batch per seed, on T4s (Section 11, items 8 and 10). b7_check_t4 repeats one Kaggle
                   run first, to show that the machine gives the same scores. b7_pool_dev_ner_seed1 scores seed 1 on dev
-                  in its own session, because the time limit stopped the training session before that command
+                  in its own session, because the time limit stopped the training session before that command.
+                  b7_pool_ner_seeds3-4 is seeds 3 and 4 in one session
+  b8_ada_seeds2-3, 4-5  seeds 2-5 of AdaLoRA at the chosen rate, all data, NER and POS, 12 languages, two seeds per
+                  Kaggle session (Section 11, item 3)
 
 b2e_lr_ner (the last two grid runs, swa LoRA) was copied by hand from b2b_lr_ner and is not written here.
 
 Every grid run is tested on all 12 test sets and keeps its adapter and predictions: the runs at the chosen rate
-become seed 1 of the all-data baselines (Section 11, item 3). Later batches (AdaLoRA seeds, low data, transfer) are
-added here when their turn comes.
+become seed 1 of the all-data baselines (Section 11, item 3). Later batches are added here when
+their turn comes.
 
     python bellah/src/make_batches.py
 """
@@ -44,6 +47,7 @@ MINUTES = {("pos", "full"): 4.5, ("pos", "lora"): 3.2, ("pos", "adalora"): 3.4,
 
 # Chosen on dev from the grid (README.md, batches b1 and b2e)
 CHOSEN = {("ner", "full"): "2e-05", ("ner", "lora"): "3e-04", ("pos", "full"): "2e-05", ("pos", "lora"): "1e-03"}
+ADA_LR = "1e-03"  # AdaLoRA's rate, chosen for both tasks (README.md, batches b1 and b2e)
 LONGEST_FIRST = "kin nya yor swa wol sna zul twi hau lug xho tsn".split()  # by full fine-tuning time on NER, seed 1
 
 
@@ -66,6 +70,16 @@ def seed_lines(seed):
              for (task, method), lr in CHOSEN.items() for lang in LONGEST_FIRST]
     first = lines[-2:]
     return first + lines[:-2] + first
+
+
+def ada_lines(seeds):
+    """AdaLoRA's seeds of the all-data baselines: seed_lines for one method, and one seed after the other, so that a
+    session that is cut short still leaves its first seed complete."""
+    lines = [f"{TRAIN} --task {task} --method adalora --lr {ADA_LR} --tag adalora_lr{ADA_LR} --train_langs {lang} "
+             f"--eval_langs {ALL} --seeds {seed} --out {{ROOT}}/s3_base_{task}"
+             for seed in seeds for task in ("ner", "pos") for lang in LONGEST_FIRST]
+    first = [l for l in lines if "--task pos " in l and f"--seeds {seeds[0]} " in l][-2:]
+    return first + [l for l in lines if l not in first] + first
 
 
 def low_lines(seed):
@@ -205,6 +219,20 @@ def main():
             + (["# 12 models on their target's dev set. On two GPUs, run the batch twice: it can start before the last model",
                 "# is trained."] if seed <= 3 else []),
             pool_lines("ner", seed), est="# [Estimate] about 5.5 hours on one T4, or 3 hours on Kaggle's two T4s")
+    three, four = pool_lines("ner", 3), pool_lines("ner", 4)
+    write("b7_pool_ner_seeds3-4", [
+        "# RQ2, source languages, second stage, NER, seeds 3 and 4 in one session (1 Jan 2027): run on Kaggle's GPU T4 x2",
+        "# with PyTorch 2.11.0+cu130. The commands are those of b7_pool_ner_seed3 and b7_pool_ner_seed4, with seed 3's dev",
+        "# scoring moved to the end, after all its models are trained. Run the batch twice, in case a command dies at",
+        "# start-up: finished runs are skipped (preregistration.md, Section 11, items 8 and 10)."],
+        three[:-1] + four + three[-1:], est="# [Estimate] about 6 hours on Kaggle's two T4s")
+    for seeds in ((2, 3), (4, 5)):
+        write(f"b8_ada_seeds{seeds[0]}-{seeds[1]}", [
+            f"# AdaLoRA, seeds {seeds[0]} and {seeds[1]} of the all-data baselines (1 Jan 2027): run on Kaggle's GPU T4 x2, not on Colab.",
+            "# 48 runs at the chosen rate of 1e-3: NER and POS, 12 languages, 2 seeds, each tested on all 12 languages, so",
+            "# they give the in-language and the zero-shot scores (preregistration.md, Section 11, item 3). The first two",
+            "# commands are listed again at the end in case one dies at start-up; finished runs are skipped."],
+            ada_lines(seeds), est="# [Estimate] about 9 hours on Kaggle's two T4s, from the seed 1 times on T4s")
     write("b7_pool_dev_ner_seed1", [
         "# RQ2, pooled sources, NER, seed 1: dev scores only (29 Dec 2026), on Kaggle's GPU T4 x2. The training session",
         "# (28 Dec) reached its time limit before the last command of b7_pool_ner_seed1, which is this one. Attach the",

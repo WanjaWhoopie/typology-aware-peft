@@ -351,3 +351,12 @@ Once agreed, this file is committed and every later change is dated here.
     - **Also reported, not part of the gate:** always using the pooled model.
     - **Freeze:** the choices are written to `results/s4_rq2/pooled_choices.json` from dev scores alone and committed. Only then does `rq2.py test --part pooled` open the pooled test scores of seeds 4 and 5. The files of the first stage do not change.
     - **Machine:** Tesla T4 with PyTorch 2.11.0+cu130, as for the single-source models. On any machine other than Kaggle's, one Kaggle run is repeated first (NER, LoRA, Setswana, seed 4). Its best dev score and its test scores on all 12 languages must each agree to within 0.1 points, the limit of Section 5. If they do not, the pooled runs go to Kaggle.
+
+**29 December 2026, 11:45 (Kigali time), before any test score of a pooled model was compared:**
+
+11. **RQ3 and RQ4 (Steps 5 and 6) are left out of this paper and become future work.**
+    - **Decided by:** Bellah. Prof. Haddad and Whoopie had not been asked when this was written.
+    - **Reason:** time. The pooled stage of RQ2 ends on 2 or 3 January at the earliest and the paper is due on 4 January. Steps 5 and 6 depend on Gate B and would need new training runs after that.
+    - **Known when this was decided:** all results of RQ1, of 4a on POS and of the first stage of 4b, and the dev scores of the pooled models of seeds 1 and 2. No test score of a pooled model had been compared.
+    - **Not run:** no experiment of Step 5 or Step 6 was started.
+    - **What does not change:** the pooled stage of 4b and Gate B run and are reported as items 8 and 10 say, whatever they show. The success rules of Section 7 for RQ3 and RQ4 stay as they are for later work.

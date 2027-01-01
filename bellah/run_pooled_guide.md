@@ -1,5 +1,7 @@
 # How to run the pooled-source batches on Kaggle
 
+**For seeds 3, 4 and 5, use `run_last_seeds_guide.md` instead (1 January 2027).** Seeds 1 and 2 are done.
+
 For Bellah and Whoopie. 28 December 2026, 2nd version. Rules: `preregistration.md`, Section 11, items 8 and 10.
 
 **What changed:** the first version of this guide used Colab. The check run on Colab did not repeat our Kaggle scores (up to 3.4 points apart, limit 0.1), so the runs go to Kaggle, as item 10 says. Don't use `colab_pooled.ipynb`.

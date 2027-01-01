@@ -1,0 +1,2 @@
+{"batch": "bellah/batches/b7_pool_dev_ner_seed1.txt", "n": 1, "line": "python bellah/src/score_dev.py --task ner --runs_dir \"/kaggle/input/**/s4_pool_ner_seed1\" --seeds 1 --out {ROOT}/s4_pool_dev_ner_seed1", "gpu": 0, "returncode": 0, "started": "2026-12-29T07:30:37", "seconds": 142.0}
+{"batch": "bellah/batches/b7_pool_dev_ner_seed1.txt", "n": 1, "line": "python bellah/src/score_dev.py --task ner --runs_dir \"/kaggle/input/**/s4_pool_ner_seed1\" --seeds 1 --out {ROOT}/s4_pool_dev_ner_seed1", "gpu": 0, "returncode": 0, "started": "2026-12-29T07:32:59", "seconds": 6.0}

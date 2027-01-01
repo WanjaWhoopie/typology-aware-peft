@@ -31,6 +31,7 @@ left as they are and used by path, not copied.
 | `src/check_machine.py` | Compares repeated runs with the logged ones (GPU, versions, scores to within 0.1 points) before a new machine is used |
 | `notebooks/colab_pooled.ipynb` | RQ2 on Colab: checks the machine, then runs the pooled-source batches on a T4. Not used: the check failed |
 | `run_pooled_guide.md` | Who runs which pooled-source batch on Kaggle, and how |
+| `notebooks/kaggle_last_seeds.ipynb`, `run_last_seeds_guide.md` | The last seeds on Kaggle from 2 Jan 2027 (pooled NER seeds 3–5, AdaLoRA seeds 2–5): the notebook, and who runs what |
 
 ## Reused from the first round, by import or by path
 
@@ -466,6 +467,13 @@ Seeds 2–5 of the all-data baselines at the chosen rates (`preregistration.md`,
   - A full fine-tuning run frees its weights and optimizer before the next one starts, so three runs per command fit on a T4.
   - Every NER sample has at least 5 examples of each entity type, and no training sentence is in its dev sample.
 
+## Batches b8_ada_seeds2-3 and 4-5: AdaLoRA seeds 2 to 5, the plan (written 1 Jan 2027; not run yet)
+
+- **Runs:** 96 in all, 24 per seed: NER and POS, 12 languages, all data, at the chosen rate of 1e-3. Each run is tested on all 12 test sets, so it gives in-language and zero-shot scores. The commands are those of the seed-1 grid runs, with only the seed and the output folder changed (`preregistration.md`, Section 11, item 3). Results go to `s3_base_ner` and `s3_base_pos`, next to full fine-tuning and LoRA.
+- **Who runs what:** Whoopie seeds 2 and 3, Bellah seeds 4 and 5, as for the other two methods. Steps in `run_last_seeds_guide.md`.
+- **Time:** [Estimate] 8.8 T4-hours per seed, from the measured seed-1 times on T4s, so about 9 h per batch on two T4s.
+- **AdaLoRA is not run** at 1,000 or 100 sentences or in few-shot transfer.
+
 ## RQ2 (from 27 Dec 2026)
 
 - **Rules:** `preregistration.md`, Section 7 (Gate B) and Section 11, item 8, written before any RQ2 score was computed or opened. Zero-shot is the only regime that passed Gate A, so both parts are judged there.
@@ -483,7 +491,7 @@ Seeds 2–5 of the all-data baselines at the chosen rates (`preregistration.md`,
 
 ### POS placement on Colab: batches b6_place_pos_seed1 to 5 (27 Dec 2026, run by Whoopie, commit 47d69d1, 1 x NVIDIA L4, fp16)
 
-- **Complete [Observed]:** 360 of 360 runs (6 placements x 12 training languages x 5 seeds), 4,320 test scores and 2,592 dev scores. 11.4 hours on the L4, up to 5.8 GB per run, no collapsed run. 71 runs ended at the 20-epoch limit instead of by early stopping.
+- **Complete [Observed]:** 360 of 360 runs (6 placements x 12 training languages x 5 seeds), 4,320 test scores and 2,592 dev scores. 11.4 hours on the L4, up to 5.8 GB per run, no collapsed run. 60 runs were stopped by the 20-epoch limit instead of by early stopping.
 - **Checked before merging:** commands, commit, data checksum, library versions, learning rate and ranks are as planned. All 216 models of seeds 1–3 repeat their logged dev score. The merged files are identical to the zips.
 - **Adapters:** not in the zips. The only copy is on Whoopie's Google Drive.
 - **Choices, from dev scores of seeds 1–3 only** (`results/s4_rq2/placement_choices.json`, written 28 Dec by `rq2.py choose --part placement`; a separate calculation gives the same scores and best placements). Zero-shot dev accuracy, mean over the 12 target languages [Observed]:
@@ -581,7 +589,7 @@ The second stage of 4b (`preregistration.md`, Section 11, items 8 and 10). 4b pa
   - **Size of the gap:** 1.07 points on average over the 12 test sets, against 2.10 between two Kaggle seeds of the same model. It has no clear direction (mean −0.12). This is one run only.
   - **Cause:** not known. The runs do not log the processor or the GPU driver.
 - **Seeds 1 and 2 are trained and merged (28 Dec) [Observed]:** 24 of 24 runs finished on Kaggle's T4 x2 at commit a807a13, seed 1 by Bellah and seed 2 by Whoopie. A run took 26 to 32 minutes. Settings, versions, data and saved weights all match the plan. Test scores have not been compared.
-  - **Dev scores:** seed 2 is scored on dev, and all 12 models repeat their logged score exactly. Seed 1 is not scored yet: its session had a limit of 2.9 h, set before the run, and the training took 3.04 h. `b7_pool_dev_ner_seed1` does this in a short session of its own.
+  - **Dev scores [Observed]:** both seeds are scored on dev, and all 24 models repeat their logged score exactly. Seed 1 was scored on 29 Dec in a short session of its own (`b7_pool_dev_ner_seed1`, at commit 4aedc84, same scoring code), because its training session had a limit of 2.9 h and the training took 3.04 h. No choice is made before seed 3 is scored too.
   - **Epoch limit:** the best epoch was the last one (20) in 7 of 24 pooled runs, against 6 of 48 single-source LoRA runs (seeds 2–5). Some pooled models may therefore still have been improving. Epochs 16 to 20 added 0.34 points on average to the dev score they are selected on (at most 1.11). The limit stays at 20, as item 10 fixes; this belongs in the paper's limitations.
 - **After the runs:**
   1. Merge the zips with `run_batch.py merge`.
