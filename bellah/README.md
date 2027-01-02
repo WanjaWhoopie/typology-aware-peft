@@ -467,12 +467,14 @@ Seeds 2–5 of the all-data baselines at the chosen rates (`preregistration.md`,
   - A full fine-tuning run frees its weights and optimizer before the next one starts, so three runs per command fit on a T4.
   - Every NER sample has at least 5 examples of each entity type, and no training sentence is in its dev sample.
 
-## Batches b8_ada_seeds2-3 and 4-5: AdaLoRA seeds 2 to 5, the plan (written 1 Jan 2027; not run yet)
+## Batches b8_ada_seeds2-3 and 4-5: AdaLoRA seeds 2 to 5 (plan written 1 Jan 2027; seeds 2 and 3 done on 2 Jan)
 
 - **Runs:** 96 in all, 24 per seed: NER and POS, 12 languages, all data, at the chosen rate of 1e-3. Each run is tested on all 12 test sets, so it gives in-language and zero-shot scores. The commands are those of the seed-1 grid runs, with only the seed and the output folder changed (`preregistration.md`, Section 11, item 3). Results go to `s3_base_ner` and `s3_base_pos`, next to full fine-tuning and LoRA.
 - **Who runs what:** Whoopie seeds 2 and 3, Bellah seeds 4 and 5, as for the other two methods. Steps in `run_last_seeds_guide.md`.
 - **Time:** [Estimate] 8.8 T4-hours per seed, from the measured seed-1 times on T4s, so about 9 h per batch on two T4s.
 - **AdaLoRA is not run** at 1,000 or 100 sentences or in few-shot transfer.
+- **Seeds 2 and 3 (2 Jan, Whoopie, commit 309d8d0) [Observed]:** 48 of 48 runs finished, none failed. GPU type, versions and data match the LoRA runs. No scores are summarised here until all five seeds are in.
+- **Seeds 4 and 5:** running on Bellah's Kaggle since 2 Jan, 13:00. Single-seed batches `b8_ada_seed4` and `b8_ada_seed5` let Whoopie run the same commands. The copy of a seed that is complete first counts (`run_last_seeds_guide.md`).
 
 ## RQ2 (from 27 Dec 2026)
 
@@ -578,7 +580,7 @@ Results in `results/s4_rq2/source_test.json`. A separate calculation gives the s
 - **Likely reason (exploratory):** only these three languages attach a lowercase prefix to names (40–61% of entity mentions, under 1% in the other nine). NER transfer among the three averages 82.2 F1, against 39.0 from the other nine languages. Prefixed names is one of the four features of the typology rule.
 - **Limitation:** the prefixed-name share is measured on labelled NER training data, so this rule is not free of target-language labels. Step 6 (raw text) was meant to test that.
 
-### Pooled source languages, NER: seeds 1 and 2 trained, seeds 3 to 5 not run yet (29 Dec 2026)
+### Pooled source languages, NER: the runs (28 Dec 2026 to 2 Jan 2027, all five seeds done)
 
 The second stage of 4b (`preregistration.md`, Section 11, items 8 and 10). 4b passes for NER only if this stage passes too.
 
@@ -591,12 +593,33 @@ The second stage of 4b (`preregistration.md`, Section 11, items 8 and 10). 4b pa
 - **Seeds 1 and 2 are trained and merged (28 Dec) [Observed]:** 24 of 24 runs finished on Kaggle's T4 x2 at commit a807a13, seed 1 by Bellah and seed 2 by Whoopie. A run took 26 to 32 minutes. Settings, versions, data and saved weights all match the plan. Test scores have not been compared.
   - **Dev scores [Observed]:** both seeds are scored on dev, and all 24 models repeat their logged score exactly. Seed 1 was scored on 29 Dec in a short session of its own (`b7_pool_dev_ner_seed1`, at commit 4aedc84, same scoring code), because its training session had a limit of 2.9 h and the training took 3.04 h. No choice is made before seed 3 is scored too.
   - **Epoch limit:** the best epoch was the last one (20) in 7 of 24 pooled runs, against 6 of 48 single-source LoRA runs (seeds 2–5). Some pooled models may therefore still have been improving. Epochs 16 to 20 added 0.34 points on average to the dev score they are selected on (at most 1.11). The limit stays at 20, as item 10 fixes; this belongs in the paper's limitations.
-- **After the runs:**
-  1. Merge the zips with `run_batch.py merge`.
-  2. `rq2.py choose --part pooled`, then commit `results/s4_rq2/pooled_choices.json`.
-  3. `rq2.py test --part pooled`. Until then, the test scores of the pooled models stay closed.
+- **Seeds 3 to 5 are trained and merged (2 Jan 2027) [Observed]:** 36 of 36 runs finished on Kaggle's T4 x2, seeds 3 and 4 by Whoopie (commit 309d8d0) and seed 5 by Bellah (commit eb4bee3, 12 runs in 2.96 h). The training code is the same in all commits. GPU type, versions, data and settings match seeds 1 and 2. Over all 60 runs the best epoch was the last one (20) in 17.
 - **Tested on a laptop CPU only [Observed]:**
   - The seed 1 batch ran from start to end with a tiny model, 12 sentences per split and a stand-in for the peft library: 12 models trained and 12 scored on dev.
   - Training and dev scoring use the same 814 dev sentences in the same order.
   - On 8 invented data sets, `rq2.py` gave the same pooled choices, conditions and rule means as a separately written version. The first-stage and placement files come out unchanged.
   - Every code cell of the notebook ran with Colab, Drive, the GPU name and pip replaced by stand-ins. It refused an L4, stopped when the check failed, and went on when it passed.
+
+### Pooled source languages, NER: choices and test on seeds 4 and 5 (2 Jan 2027, `rq2.py test --part pooled`, after the choices were pushed in eb4bee3)
+
+Choices in `results/s4_rq2/pooled_choices.json`, results in `results/s4_rq2/pooled_test.json`. A separate calculation gives the same numbers. [Observed]
+
+- **Choices, from the dev scores of seeds 1–3:** the family and overall-best rules choose the pooled model for all 12 languages. The typology rule chooses it for 6 and a single source for the other 6, so only those 6 can separate the rules. The smallest adjusted p possible is then 0.0625.
+
+| | NER |
+|---|---|
+| Condition 1: languages whose own best option beats the overall best by more than 2.94 (needs 3) | 1: Hausa +6.21 |
+| Condition 2: typology above family and overall best | no |
+| **Gate B, second stage** | **does not pass; 4b is closed for NER too** |
+
+| Zero-shot test score (F1), option chosen by | NER |
+|---|---|
+| Typology | 75.18 |
+| Family, overall best, always pooled | 75.93 |
+| Covariates | 75.01 |
+| The language's own best on dev | 76.84 |
+
+- **Typology minus pooled:** −0.75, won 0, tied 6, lost 6, Holm p 0.0625. Per language: chiShona −3.35, chiChewa −2.35, Twi −2.02, Luganda −0.68, Yorùbá −0.45, Setswana −0.13.
+- **Wording allowed:** typology does not improve on a model trained on all other languages together. The difference is not significant, so the pooled model is not shown to be better either.
+- **Against the first stage (exploratory):** the pooled model is 0.48 above the single source that typology picks (75.45), and higher in 9 of 12 languages.
+- **RQ2 as a whole:** Gate B stays closed in all three cases tested (POS placement, POS source, NER source). NER placement was not run.
