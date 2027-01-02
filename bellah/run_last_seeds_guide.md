@@ -57,6 +57,28 @@ Open each version's **Logs**. It may wait in a queue first, sometimes for more t
 
 If command 1 or 2 fails in the first minute, leave it. It is a known start-up problem, and the command runs again at the end.
 
+## Added on 2 January: AdaLoRA seeds 4 and 5 (Whoopie)
+
+Bellah's batches started at about 1:00 pm instead of 2:00 am. Bellah's `b8_ada_seeds4-5` runs the two seeds one after the other and should end at about 9:40 pm [Estimate]. Kaggle gives out results only when a whole session ends. Two sessions with one seed each take about 4 hours after the queue [Estimate] and about 8 of your GPU hours.
+
+1. Open the notebook you used last night. Check that it still has **GPU T4 x2** and the **internet on**.
+2. Change the one line to the first batch, then **Save Version** with the name `b8_ada_seed4`, **Save & Run All (Commit)**, with GPU:
+
+   ```python
+   BATCH = "bellah/batches/b8_ada_seed4.txt"
+   ```
+
+3. Straight away, change it to the second batch and save again with the name `b8_ada_seed5`:
+
+   ```python
+   BATCH = "bellah/batches/b8_ada_seed5.txt"
+   ```
+
+4. In the logs, look for `start 1/26`. At the end, each should say **26 of 26** commands finished, "failed: none".
+5. Send Bellah both zips, named `b8_ada_seed4.zip` and `b8_ada_seed5.zip`. **Please don't push these two to GitHub:** the same runs may also come from Bellah's session, and the rows would then be there twice.
+
+**If a seed arrives twice,** the copy that is complete first counts. This was decided before any score of these seeds was seen. The other copy is only used to check that the runs repeat.
+
 ## When they finish
 
 1. Near the end of the log, the second line that starts with `batch bellah/batches/` should say **25 of 25** or **50 of 50** commands finished, with "failed: none".

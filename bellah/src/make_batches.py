@@ -233,6 +233,13 @@ def main():
             "# they give the in-language and the zero-shot scores (preregistration.md, Section 11, item 3). The first two",
             "# commands are listed again at the end in case one dies at start-up; finished runs are skipped."],
             ada_lines(seeds), est="# [Estimate] about 9 hours on Kaggle's two T4s, from the seed 1 times on T4s")
+    for seed in (4, 5):
+        write(f"b8_ada_seed{seed}", [
+            f"# AdaLoRA, seed {seed} of the all-data baselines (2 Jan 2027): run on Kaggle's GPU T4 x2, not on Colab. The commands",
+            f"# are the seed {seed} part of b8_ada_seeds4-5, which started late on 2 Jan. One session per seed halves the wait. If a",
+            "# seed arrives twice, the copy that is complete first counts, and the other one only checks that runs repeat.",
+            "# The first two commands are listed again at the end in case one dies at start-up; finished runs are skipped."],
+            ada_lines((seed,)), est="# [Estimate] about 4 hours on Kaggle's two T4s, from seeds 2 and 3")
     write("b7_pool_dev_ner_seed1", [
         "# RQ2, pooled sources, NER, seed 1: dev scores only (29 Dec 2026), on Kaggle's GPU T4 x2. The training session",
         "# (28 Dec) reached its time limit before the last command of b7_pool_ner_seed1, which is this one. Attach the",

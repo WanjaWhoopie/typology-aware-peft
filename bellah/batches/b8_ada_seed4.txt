@@ -1,0 +1,33 @@
+# AdaLoRA, seed 4 of the all-data baselines (2 Jan 2027): run on Kaggle's GPU T4 x2, not on Colab. The commands
+# are the seed 4 part of b8_ada_seeds4-5, which started late on 2 Jan. One session per seed halves the wait. If a
+# seed arrives twice, the copy that is complete first counts, and the other one only checks that runs repeat.
+# The first two commands are listed again at the end in case one dies at start-up; finished runs are skipped.
+# [Estimate] about 4 hours on Kaggle's two T4s, from seeds 2 and 3
+# 26 commands. Written by bellah/src/make_batches.py.
+
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs xho --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs tsn --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs kin --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_ner
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs nya --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_ner
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs yor --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_ner
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs swa --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_ner
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs wol --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_ner
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs sna --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_ner
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs zul --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_ner
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs twi --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_ner
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs hau --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_ner
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs lug --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_ner
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs xho --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_ner
+python bellah/src/train.py --task ner --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs tsn --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_ner
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs kin --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs nya --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs yor --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs swa --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs wol --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs sna --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs zul --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs twi --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs hau --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs lug --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs xho --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
+python bellah/src/train.py --task pos --method adalora --lr 1e-03 --tag adalora_lr1e-03 --train_langs tsn --eval_langs zul xho sna nya tsn kin lug swa yor hau wol twi --seeds 4 --out {ROOT}/s3_base_pos
