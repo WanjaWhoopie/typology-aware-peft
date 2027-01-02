@@ -510,7 +510,8 @@ def s3_baselines_sheet(wb):
     for task, (name, metric) in S3_TASKS.items():
         rows = s3_baseline_rows(task)
         out, gaps, sigma, N = s3_gap_table(rows, S3_LANGS)
-        ada = {x["src"]: x["score"] * 100 for x in rows if x["method"] == "adalora" and x["src"] == x["tgt"]}
+        ada = {x["src"]: x["score"] * 100 for x in rows
+               if x["method"] == "adalora" and x["src"] == x["tgt"] and x["seed"] == 1}
         for x in out:
             x.append(ada.get(x[0]))
             l1 = s3_scores(rows, "lora", x[0], x[0]).get((1, 1))
@@ -766,6 +767,96 @@ def s4_source_sheet(wb, task):
     ws.freeze_panes = "C4"
 
 
+def s4_pooled_sheet(wb, task):
+    """RQ2 Step 4b, second stage: one LoRA model per target trained on the other 11 languages together. Dev choices
+    (results/s4_rq2/pooled_choices.json, seeds 1-3) and, once rq2.py test --part pooled has run after the choices
+    were committed, the test result (pooled_test.json, seeds 4-5)."""
+    path = B / "s4_rq2" / "pooled_choices.json"
+    if not path.exists():
+        return
+    c = json.loads(path.read_text())["tasks"].get(task)
+    if c is None:
+        return
+    langs = list(c["languages"])
+    opts = langs + ["pooled"]
+    name, metric = S3_TASKS[task]
+    group = lambda t: "non-Bantu" if t in S3_NONBANTU else ("Setswana" if t == "tsn" else "Bantu attached")
+    ws = wb.create_sheet(f"S4 Pooled {name}")
+    rules = list(next(iter(c["languages"].values()))["predicted"])
+    out, bold = [], set()
+    for i, t in enumerate(langs):
+        x = c["languages"][t]
+        out.append([t, group(t)] + [x["dev"].get(s) for s in opts]
+                   + [x["own_best"], x["overall_best"], ", ".join(x["neighbours"])] + [x["predicted"][r] for r in rules])
+        bold.add((i, 2 + opts.index(x["own_best"])))
+    r = table(ws, 1, ["target", "group"] + opts + ["own best", "overall best", "typology neighbours"]
+              + [f"predicted: {k.replace('_', ' ')}" for k in rules], out, [None, None] + ["0.00"] * len(opts),
+              title=f"{name}, RQ2 Step 4b, pooled sources: zero-shot DEV {metric}, mean of seeds 1-3",
+              note="Rows: target language. Columns: the 11 single-source LoRA models (as on the S4 Source tab) and "
+                   "'pooled', one LoRA model trained on all 11 other languages together (same settings, "
+                   f"{rq2_tag(task)}). Bold: the target's best option on dev. Source: bellah/results/s4_rq2/"
+                   "pooled_choices.json, written by rq2.py choose --part pooled and committed (eb4bee3) before any test "
+                   "score of the pooled models was opened. Overall ranking on dev: " + " > ".join(c["overall_ranking"]) + ".",
+              bold=bold)
+    tpath = B / "s4_rq2" / "pooled_test.json"
+    t = json.loads(tpath.read_text()).get(task) if tpath.exists() else None
+    if t:
+        pl = t["per_language"]
+        cols = list(pl)
+        rows = [[l, group(l), t["advantage"][l], "yes" if l in t["above_limit"] else ""] + [pl[k][l] for k in cols]
+                for l in langs]
+        rows.append(["mean", "", None, ""] + [t["rule_means"][k] for k in cols])
+        ti = cols.index("typology")
+        r = table(ws, r, ["target", "group", "own best minus overall best", f"above noise limit ({t['noise_limit']:.2f})"]
+                  + [f"test: {k.replace('_', ' ')}" for k in cols], rows,
+                  [None, None, "+0.00;-0.00", None] + ["0.00"] * len(cols),
+                  title=f"Gate B test: zero-shot TEST {metric} of each rule's choice, mean of seeds 4-5",
+                  note="Source: bellah/results/s4_rq2/pooled_test.json (rq2.py test --part pooled). Each 'test: rule' "
+                       "column is the test score of the option that rule chose on dev. 'Own best minus overall best': "
+                       "test score of the target's own best option on dev minus that of the overall best (pooled). "
+                       "Bold: targets above the noise limit, and the typology column where it is below pooled.",
+                  bold={(i, 2) for i, x in enumerate(rows) if x[3]}
+                       | {(i, 4 + ti) for i, l in enumerate(langs) if pl["typology"][l] < pl["pooled_always"][l] - 1e-9})
+        g = [["Condition 1: targets above the noise limit (needs 3)", f"{len(t['above_limit'])}: "
+              + ", ".join(t["above_limit"]), "yes" if t["condition_1"] else "no"],
+             ["Condition 2: typology above family and overall best", "", "yes" if t["condition_2"] else "no"],
+             ["Gate B, second stage", "", "passes" if t["passes"] else "does not pass"]]
+        r = table(ws, r, ["check", "detail", "result"], g, title="Gate B, second stage (preregistration Section 7 and "
+                                                                  "Section 11, item 8)", bold={(2, 0), (2, 2)})
+        v = [[k, x["difference"], x["won"], x["tied"], x["lost"], x["p"], x["p_holm"]]
+             for k, x in t["typology_versus"].items()]
+        r = table(ws, r, ["typology versus", f"difference ({metric})", "won", "tied", "lost", "p", "Holm p"], v,
+                  [None, "+0.00;-0.00", "0", "0", "0", "0.0000", "0.0000"],
+                  title="Typology against the other rules, over the 12 targets",
+                  note="Ties are targets where both rules chose the same option. With 6 untied targets the smallest "
+                       "possible Holm p is 0.0625.")
+    tr = []
+    for f in sorted(B.glob(f"s4_pool_{task}_seed*")):
+        for x in read(f / "runs.jsonl"):
+            held = [l for l in langs if l not in x["src"].split("+")]
+            tr.append([x["seed"], ", ".join(held), x["train_sentences"], x["best_dev"] * 100, x["best_epoch"],
+                       x["epochs_run"], x["seconds"] / 60, x["gpu"], x["git_commit"][:7], "yes" if x["collapsed"] else ""])
+    r = table(ws, r, ["seed", "held-out target", "training sentences", "pooled dev score %", "best epoch", "epochs run",
+                      "minutes", "GPU", "commit", "collapsed"], tr, ["0", None, "#,##0", "0.00", "0", "0", "0.0"],
+              title=f"Every pooled training run, seeds 1-5 ({len(tr)} runs)",
+              note=f"Source: s4_pool_{task}_seed*/runs.jsonl. Dev score on the pooled dev set of the 11 training "
+                   f"languages. Best epoch = 20 (the limit) in {sum(x[4] == 20 for x in tr)} of {len(tr)} runs. "
+                   "Bold: collapsed runs.",
+              bold={(i, j) for i, x in enumerate(tr) if x[-1] for j in range(len(x))})
+    chk = []
+    for f in sorted(B.glob(f"s4_pool_dev_{task}_seed*")):
+        for x in read(f / "runs.jsonl"):
+            held = [l for l in langs if l not in x["src"].split("+")]
+            chk.append([x["seed"], ", ".join(held), x["best_dev"] * 100, x["own_dev"] * 100,
+                        "yes" if x["own_dev_ok"] else "NO", x["gpu"], x["git_commit"][:7]])
+    table(ws, r, ["seed", "held-out target", "logged dev %", "rescored dev %", "matches", "GPU", "commit"], chk,
+          ["0", None, "0.00", "0.00"], title=f"Model check: every dev-seed model rescored on its own dev set ({len(chk)})",
+          note=f"Source: s4_pool_dev_{task}_seed*/runs.jsonl. Models failing the check: "
+               f"{sum(x[4] != 'yes' for x in chk)}.")
+    style_sheet(ws, {1: 10})
+    ws.freeze_panes = "C4"
+
+
 def rq2_tag(task):
     return {"ner": "learning rate 3e-4", "pos": "learning rate 1e-3"}[task]
 
@@ -783,6 +874,8 @@ def step3_sheets(wb):
         s4_placement_sheet(wb, task)
     for task in S3_TASKS:
         s4_source_sheet(wb, task)
+    for task in S3_TASKS:
+        s4_pooled_sheet(wb, task)
 
 
 def main():
@@ -808,7 +901,8 @@ def main():
             ["S3 Runs", "Step 3: every training run, settings, GPU, commit"],
             ["S4 Placement POS (dev)", "Step 4a: LoRA placement, zero-shot dev scores of seeds 1-3, choices; no test yet"],
             ["S4 Source NER (dev)", "Step 4b: single source languages, 12x12 zero-shot dev scores of seeds 1-3, choices"],
-            ["S4 Source POS (dev)", "Step 4b: same for POS"]]
+            ["S4 Source POS (dev)", "Step 4b: same for POS"],
+            ["S4 Pooled NER", "Step 4b, second stage: pooled-source models, dev choices (seeds 1-3), Gate B test (seeds 4-5)"]]
     r = table(ws, 1, ["tab", "contents"], tabs, title="Typology-aware PEFT: results workbook",
               note=f"Built {date.today().isoformat()} by src/build_workbook.py from the files in results/. "
                    "Generated: rebuild instead of editing. Interpretation lives in the .md files.")
